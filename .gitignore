@@ -1,0 +1,22 @@
+# Claude Code — lokalny plik z uprawnieniami sesji, nie dystrybuować
+.claude/settings.local.json
+
+# Środowisko lokalne
+.env
+.env.local
+.env.*.local
+
+# Zależności
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Buildy
+dist/
+build/
+*.egg-info/
+
+# Logi
+*.log
