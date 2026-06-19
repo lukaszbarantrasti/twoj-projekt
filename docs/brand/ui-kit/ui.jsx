@@ -47,7 +47,7 @@ function Field({ label, value, onChange, placeholder, icon, error, hint, prefix 
       <span style={{ display: "flex", alignItems: "center", gap: 10, height: 48, padding: "0 16px",
         borderRadius: "var(--radius)", background: "#fff",
         border: `1px solid ${error ? "var(--error)" : f ? "var(--blue-400)" : "var(--line-soft)"}`,
-        boxShadow: f ? "var(--focus-primary)" : "none", transition: "box-shadow .15s,border-color .15s" }}>
+        outline: f ? "4px solid var(--primary)" : "none", outlineOffset: 2, transition: "outline .15s,border-color .15s" }}>
         {icon && <Icon name={icon} size={18} style={{ color: "var(--fg-muted)" }} />}
         {prefix && <span style={{ font: "var(--body-4)", color: "var(--fg-muted)" }}>{prefix}</span>}
         <input value={value} placeholder={placeholder} onFocus={() => setF(true)} onBlur={() => setF(false)}
@@ -61,8 +61,13 @@ function Field({ label, value, onChange, placeholder, icon, error, hint, prefix 
 }
 
 function Check({ checked, onClick, children }) {
+  const handleKeyDown = (e) => {
+    if (e.key === " " || e.key === "Enter") { e.preventDefault(); onClick && onClick(); }
+  };
   return (
-    <span onClick={onClick} style={{ display: "flex", alignItems: "center", gap: 10, cursor: "pointer", font: "var(--body-4)", color: "var(--neutral-700)" }}>
+    <span role="checkbox" aria-checked={!!checked} tabIndex={0}
+      onClick={onClick} onKeyDown={handleKeyDown}
+      style={{ display: "flex", alignItems: "center", gap: 10, cursor: "pointer", font: "var(--body-4)", color: "var(--neutral-700)" }}>
       <span style={{ width: 20, height: 20, borderRadius: 5, display: "grid", placeItems: "center", flex: "none",
         border: `1.5px solid ${checked ? "var(--primary)" : "var(--neutral-300)"}`, background: checked ? "var(--primary)" : "#fff", color: "#fff" }}>
         {checked && <Icon name="check" size={13} stroke={3} />}
@@ -73,9 +78,14 @@ function Check({ checked, onClick, children }) {
 }
 
 function Toggle({ on, onClick }) {
+  const handleKeyDown = (e) => {
+    if (e.key === " ") { e.preventDefault(); onClick && onClick(); }
+  };
   return (
-    <span onClick={onClick} style={{ width: 40, height: 24, borderRadius: 999, flex: "none", cursor: "pointer",
-      background: on ? "var(--primary)" : "var(--neutral-300)", position: "relative", transition: "background .15s" }}>
+    <span role="switch" aria-checked={!!on} tabIndex={0}
+      onClick={onClick} onKeyDown={handleKeyDown}
+      style={{ width: 40, height: 24, borderRadius: 999, flex: "none", cursor: "pointer",
+        background: on ? "var(--primary)" : "var(--neutral-300)", position: "relative", transition: "background .15s" }}>
       <span style={{ position: "absolute", top: 2, left: on ? 18 : 2, width: 20, height: 20, borderRadius: "50%",
         background: "#fff", transition: "left .15s", boxShadow: "0 1px 2px rgba(0,0,0,.2)" }} />
     </span>
