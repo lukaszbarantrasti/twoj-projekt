@@ -123,3 +123,16 @@ Szczegóły: [`docs/integration/interface.md`](docs/integration/interface.md)
 
 Coś nie działa? → [`docs/TROUBLESHOOTING.md`](docs/TROUBLESHOOTING.md)  
 Wersja frameworka: `cat VERSION`
+
+---
+
+## Smoke test wyboru i tworzenia projektu
+
+Minimalny test na 2026-06-22 sprawdza, czy repo potrafi wybrać jeden pomysł z kilku opcji, zamienić go w pakiet nowego projektu i wygenerować startowy scaffold:
+
+```bash
+npm test
+npm run smoke:monday -- --ideas examples/briefs/monday-ideas.sample.md --out generated-projects
+```
+
+Wynik trafia do `generated-projects/`, zawiera ranking pomysłów w `monday-selection/`, wybrany brief oraz pakiet projektu z `PROJECT.md`, `REQUIREMENTS.md`, `ROADMAP.md`, `PRD.md`, `BACKLOG.md`, `RISKS.md`, `VERIFICATION.md`, `AGENTS.md`, `project.json` i starterem `scaffold/`.

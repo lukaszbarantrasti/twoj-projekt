@@ -5,11 +5,11 @@ Date: 2026-06-19
 
 ## Problem
 
-AI coding agents can produce code quickly, but product discovery, governance, traceability, and release readiness are often scattered across chat history, ad hoc docs, or missing entirely.
+Teams can start new projects quickly with AI, but the product definition, governance, traceability, and release readiness for those projects are often scattered across chat history, ad hoc docs, or missing entirely.
 
 ## Goal
 
-Create a Product Development Orchestrator that turns raw product intent into a traceable sequence of product artifacts, plans, agent work, verification, audits, and release decisions.
+Create a Product Development Orchestrator that turns raw project intent into a complete, traceable project package: product artifacts, plans, agent work boundaries, verification, audits, and release decisions.
 
 ## MVP Scope
 

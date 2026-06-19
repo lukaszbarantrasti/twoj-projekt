@@ -12,6 +12,9 @@ Date: 2026-06-19
 | D-004 | 2026-06-19 | Accepted | Do not implement functional application code during phase 00. | The requested first stage is reconnaissance and artifact creation. | No `src/`, app routes, services, or tests are created in this phase. |
 | D-005 | 2026-06-19 | Proposed | Use GSD-style phase artifacts adapted to product development rather than copying `.planning/` names directly. | The product scope is broader than software coding, including market, legal, privacy, AI risk, UX, PRD, and release readiness. | `.product/phases/` stores phase context, research, plan, summary, and verification. |
 | D-006 | 2026-06-19 | Proposed | Use Superpowers-style plan approval and TDD principles only after product artifacts are ready. | The current repository lacks an approved MVP plan and target stack. | Implementation phase must wait for PRD, design spec, backlog, and technical plan. |
+| D-007 | 2026-06-19 | Accepted | Treat this product as a project-creation system. | User clarified that the project will be used to create projects. | MVP must prioritize turning briefs into complete project packages before focusing on implementation automation. |
+| D-008 | 2026-06-19 | Accepted | Add a minimal Node.js CLI smoke test for project-package creation. | User wants to test on Monday, 2026-06-22, whether this system can support software project creation. | Project now has `package.json`, a no-dependency project-package generator, sample brief, and `node --test` coverage. |
+| D-009 | 2026-06-19 | Accepted | Add a deterministic idea selector for the Monday board demo. | User clarified that the demo may involve choosing one idea from 3-4 unknown candidates. | `npm run smoke:monday` ranks ideas, writes a selected brief, generates the project package, creates scaffold, and verifies scaffold behavior. |
 
 ## Decision Template
 

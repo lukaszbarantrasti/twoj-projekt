@@ -90,17 +90,17 @@ Projekt używa Trasti Design System. Pełna dokumentacja w `docs/brand/`:
 ## Konfiguracja projektu docelowego
 <!-- Sekcja wypełniana automatycznie przez /start — nie edytuj ręcznie -->
 
-- **Nazwa projektu:** [do uzupełnienia przez /start]
-- **Typ projektu:** [backend-only / fullstack / frontend-only]
-- **Język / Framework:** [do uzupełnienia przez /start]
-- **Baza danych:** [do uzupełnienia przez /start]
-- **ORM / Query builder:** [do uzupełnienia przez /start]
-- **Framework testów:** [do uzupełnienia przez /start]
-- **Linter / Formatter:** [do uzupełnienia przez /start]
-- **Type checker:** [do uzupełnienia przez /start]
-- **CI/CD:** [do uzupełnienia przez /start]
+- **Nazwa projektu:** Product Development Orchestrator / Project Factory
+- **Typ projektu:** tooling / CLI-first project factory
+- **Język / Framework:** Node.js ESM, bez frameworka aplikacyjnego w smoke-test MVP
+- **Baza danych:** brak w smoke-test MVP
+- **ORM / Query builder:** brak
+- **Framework testów:** Node.js built-in test runner (`node --test`)
+- **Linter / Formatter:** nie skonfigurowano jeszcze
+- **Type checker:** nie dotyczy obecnego JavaScript ESM smoke-testu
+- **CI/CD:** nie skonfigurowano jeszcze
 - **Środowiska:** local, dev, staging, prod
-- **Konteneryzacja:** [do uzupełnienia przez /start]
+- **Konteneryzacja:** brak w smoke-test MVP
 
 ---
 

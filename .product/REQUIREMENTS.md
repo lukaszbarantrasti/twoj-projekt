@@ -29,6 +29,10 @@ Every requirement below has a stable ID. Do not renumber existing requirements; 
 | REQ-018 | The system must support code review, security review, verification, and UAT before release. | Delivery needs independent gates. | Existing audit/review commands; requested explicitly. | `VERIFICATION.md`, `UAT.md`, and audit files contain PASS/FAIL/WARNING statuses. |
 | REQ-019 | The system must keep an audit log of significant agent actions and decisions. | Traceability and accountability. | Existing manifest pattern; requested explicitly. | `.product/AUDIT-LOG.md` records action, actor, inputs, outputs, result. |
 | REQ-020 | The system must maintain release readiness criteria and block release when critical gates fail. | Release should be evidence-based. | Existing `STATUS=BLOCKED_CRITICAL` convention; requested explicitly. | Release checklist is added in phase 10 and maps to verification results. |
+| REQ-031 | The system must create a complete new-project package from an initial brief. | The primary use case is using this project to create other projects. | User clarification on 2026-06-19. | Given a brief, the system outputs product definition, requirements, roadmap, PRD skeleton, backlog skeleton, risk gates, and next-step plan. |
+| REQ-032 | The system must distinguish project creation from project implementation. | New projects need definition, governance, and approval before code is generated. | User clarification on 2026-06-19; existing plan-first rules. | Project creation can finish with artifacts even when implementation is intentionally blocked. |
+| REQ-034 | The system must provide an automated smoke test proving that a brief can generate a project package and starter software scaffold. | Monday test needs a repeatable command, not only documentation. | User request on 2026-06-19. | `npm test` passes, CLI generates all expected package files from `examples/briefs/project-brief.sample.md`, and generated scaffold tests pass. |
+| REQ-035 | The system must select one project idea from a small set of unknown candidate ideas. | Monday board demo will present 3-4 ideas that are not known in advance. | User clarification on 2026-06-19. | `npm run smoke:monday -- --ideas <ideas-file> --out generated-projects` ranks ideas, writes `selected-brief.md`, and continues with package/scaffold generation. |
 
 ## Later
 
@@ -40,6 +44,7 @@ Every requirement below has a stable ID. Do not renumber existing requirements; 
 | REQ-024 | Store initiatives and artifacts in a database with version history. | Multi-project usage needs querying and history. | Migration, repository layer, and audit tests exist. |
 | REQ-025 | Support multi-user permissions and approval workflows. | Governance requires owners and approvers. | Role matrix, access checks, and approval logs exist. |
 | REQ-026 | Provide exportable evidence packs for audits and release reviews. | Compliance and stakeholder review need packages. | Export command produces a complete artifact bundle. |
+| REQ-033 | Generate starter repositories or scaffolded codebases for approved project packages. | After project creation, users may want a runnable repo scaffold. | Scaffold generation should wait until stack, PRD, backlog, and technical plan are approved. |
 
 ## Out Of Scope For MVP
 

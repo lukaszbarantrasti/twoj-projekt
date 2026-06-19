@@ -1,0 +1,16 @@
+{
+  "name": "product-development-orchestrator",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Project-creation orchestrator for turning briefs into governed project packages.",
+  "scripts": {
+    "test": "node --test tests/project-package.test.mjs",
+    "project:create": "node tools/project-factory/create-project-package.mjs",
+    "ideas:select": "node tools/project-factory/select-project-idea.mjs",
+    "smoke:monday": "node tools/project-factory/monday-smoke.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

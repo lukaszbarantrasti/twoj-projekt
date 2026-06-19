@@ -5,14 +5,17 @@ Status: Discovery baseline
 
 ## Vision
 
-Product Development Orchestrator is a product-governance and delivery system that moves an idea from raw intake through research, PRD, backlog, implementation planning, AI-agent execution, verification, audit, and release readiness.
+Product Development Orchestrator is a project-creation system: a meta-product used to create new projects from raw ideas. It moves an idea from intake through research, PRD, backlog, implementation planning, AI-agent execution, verification, audit, and release readiness.
 
-The current repository is a documentation-first multi-agent framework for Claude Code. This product layer reframes that framework from "coding cycle automation" into a broader product-development operating system.
+The current repository is a documentation-first multi-agent framework for Claude Code. This product layer reframes that framework from "coding cycle automation" into a broader project-creation operating system.
 
 ## What This Product Is
 
 - A structured product workspace with durable project memory in `.product/`.
 - A role-based agent operating model with durable instructions in `.agents/`.
+- A project factory that can turn a short brief into a structured project package.
+- An idea selector that can rank several candidate project ideas and choose one for a demo or next project package.
+- A generator of project-ready artifacts: product definition, requirements, research notes, PRD, design spec, backlog, technical plan, verification gates, and release checklist.
 - A phase loop for product work: discuss, research, plan, execute, verify, audit, and decide.
 - A traceability system connecting requirements, phases, plans, tasks, verification, UAT, and release decisions.
 - A governance layer for legal, privacy, AI-risk, security, and audit checkpoints.
@@ -21,6 +24,8 @@ The current repository is a documentation-first multi-agent framework for Claude
 
 - Not a legal opinion engine.
 - Not an autonomous release authority.
+- Not merely a tool for managing this repository.
+- Not just a code generator; code generation is downstream of project definition and approval.
 - Not a replacement for human product ownership, legal review, security review, or DPIA ownership.
 - Not yet a runnable application. No production app source code was found during discovery.
 - Not a market-validated product yet. Market statements must remain hypotheses until sourced.
@@ -31,6 +36,7 @@ The current repository is a documentation-first multi-agent framework for Claude
 - Founders and operators who need AI-assisted product planning with governance.
 - Engineering leads coordinating AI agents across specs, plans, implementation, and reviews.
 - Compliance/security stakeholders who need audit trails before release.
+- Builders and agencies that repeatedly create new client or internal projects and need a repeatable project-creation workflow.
 
 ## Existing Repository Context
 
@@ -64,6 +70,7 @@ References:
 8. Assumptions are explicit and labeled `ASSUMPTION`.
 9. Market, legal, and compliance claims require sources.
 10. Release is blocked by unresolved critical security, privacy, legal, or AI-risk findings.
+11. Each created project should leave behind a complete, portable project package: purpose, scope, requirements, decisions, backlog, plan, verification, and audit trail.
 
 ## Evolution Rules
 

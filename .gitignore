@@ -16,6 +16,7 @@ venv/
 # Buildy
 dist/
 build/
+generated-projects/
 *.egg-info/
 
 # Logi

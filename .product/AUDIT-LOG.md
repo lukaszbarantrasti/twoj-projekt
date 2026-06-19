@@ -12,6 +12,10 @@ Date: 2026-06-19
 | 2026-06-19 | Codex | Reviewed local docs and external inspiration sources. | `README.md`, `CLAUDE.md`, `docs/`, GSD docs, Superpowers README | Identified phase loop, planning artifacts, specialist agents, plan-first workflow, TDD principles. | PASS |
 | 2026-06-19 | Codex | Created product and agent artifact directories. | `.product/`, `.agents/` | Root product artifacts, phase 00 files, and agent role files. | PASS |
 | 2026-06-19 | Codex | Ran multi-level repository audit. | Repository docs, `.claude/`, `.product/`, `.agents/`, secret/permission scans, JSON validation, git status | `docs/audits/manifest-20260619-151531.json` and linked audit reports. | AWAITING_DECISION |
+| 2026-06-19 | Codex | Recorded product clarification. | User clarification: project will be used to create projects. | Updated product vision, requirements, roadmap, state, decisions, and PRD skeleton. | PASS |
+| 2026-06-19 | Codex | Added Monday project-creation smoke test. | User request to improve readiness before 2026-06-22 test. | Added Node.js CLI generator, sample brief, docs, `package.json`, and `node --test` coverage. | PASS |
+| 2026-06-19 | Codex | Added optional starter software scaffold generation. | Need to test whether the system can start software creation from a brief. | CLI `--with-scaffold` creates generated `package.json`, `src/index.mjs`, and `tests/smoke.test.mjs`; generated scaffold tests pass. | PASS |
+| 2026-06-19 | Codex | Added Monday multi-idea selector. | User clarified that board demo may present 3-4 ideas unknown in advance. | Added deterministic idea ranking, selected-brief generation, `smoke:monday` runner, tests, and sample ideas. | PASS |
 
 ## Logging Rule
 
