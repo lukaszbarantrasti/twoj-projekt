@@ -3,8 +3,10 @@ import assert from "node:assert/strict";
 import { mkdtemp, readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 import { parseIdeas, rankIdeas, selectProjectIdea } from "../tools/project-factory/idea-selector.mjs";
 import { createProjectPackage, parseBrief } from "../tools/project-factory/project-package.mjs";
+import { createUiServer } from "../tools/project-factory/ui-server.mjs";
 
 test("parseBrief extracts project name and stable requirements", () => {
   const project = parseBrief(`# Test Project
@@ -42,8 +44,11 @@ test("createProjectPackage writes the expected Monday smoke-test artifacts", asy
     "PRD.md",
     "BACKLOG.md",
     "RISKS.md",
+    "APPROVAL-GATES.md",
+    "AI-REVIEW-PROMPT.md",
     "VERIFICATION.md",
     "AGENTS.md",
+    "approval-gates.json",
     "project.json",
     "scaffold/README.md",
     "scaffold/package.json",
@@ -65,9 +70,29 @@ test("createProjectPackage writes the expected Monday smoke-test artifacts", asy
 
   const verification = await readFile(path.join(result.packageDir, "VERIFICATION.md"), "utf8");
   assert.match(verification, /Implementation approved \| FAIL/);
+  assert.match(verification, /Legal\/privacy\/security\/AI approvals completed \| FAIL/);
+
+  const gates = await readFile(path.join(result.packageDir, "approval-gates.json"), "utf8");
+  assert.match(gates, /GATE-LEGAL/);
+  assert.match(gates, /NEEDS_HUMAN_REVIEW/);
 
   const scaffoldPackage = await readFile(path.join(result.packageDir, "scaffold", "package.json"), "utf8");
   assert.match(scaffoldPackage, /damage-photo-intake-scaffold/);
+
+  const scaffoldModule = await import(pathToFileURL(path.join(result.packageDir, "scaffold", "src", "index.mjs")));
+  const server = scaffoldModule.createServer();
+  await new Promise((resolve) => server.listen(0, resolve));
+  const { port } = server.address();
+
+  try {
+    const health = await fetch(`http://localhost:${port}/health`).then((response) => response.json());
+    assert.equal(health.status, "ok");
+
+    const home = await fetch(`http://localhost:${port}/`).then((response) => response.text());
+    assert.match(home, /Approval gates/);
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+  }
 });
 
 test("rankIdeas selects a feasible board-demo idea from multiple options", async () => {
@@ -92,4 +117,27 @@ test("selectProjectIdea writes a selected brief for the chosen idea", async () =
   const selectedBrief = await readFile(path.join(outDir, "selected-brief.md"), "utf8");
   assert.match(selectedBrief, /^# Damage Photo Intake/m);
   assert.match(selectedBrief, /Generate a minimal Node\.js scaffold/);
+});
+
+test("project factory UI ranks ideas through HTTP API", async () => {
+  const server = createUiServer();
+  await new Promise((resolve) => server.listen(0, resolve));
+  const { port } = server.address();
+
+  try {
+    const ideasText = await readFile(path.resolve("examples/briefs/monday-ideas.sample.md"), "utf8");
+    const response = await fetch(`http://localhost:${port}/api/rank`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ ideasText })
+    });
+    const payload = await response.json();
+
+    assert.equal(response.status, 200);
+    assert.equal(payload.status, "PASS");
+    assert.equal(payload.selected.title, "Damage Photo Intake");
+    assert.match(payload.markdown, /Idea Selection/);
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+  }
 });

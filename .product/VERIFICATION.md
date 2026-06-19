@@ -20,7 +20,9 @@ Date: 2026-06-19
 | Roadmap maps phases to requirements | PASS | `ROADMAP.md` includes requirement mappings. |
 | Monday project-package smoke test | PASS | `npm test` passes; CLI generated a package from `examples/briefs/project-brief.sample.md`. |
 | Monday multi-idea selector smoke test | PASS | `npm run smoke:monday -- --ideas examples/briefs/monday-ideas.sample.md --out generated-projects` returns `PASS` and selects `Damage Photo Intake`. |
-| Generated software scaffold smoke test | PASS | `npm test` passes inside `generated-projects/damage-photo-intake/scaffold`. |
+| Generated approval gates | PASS | Generated package includes `APPROVAL-GATES.md`, `approval-gates.json`, and `AI-REVIEW-PROMPT.md`. |
+| Generated software scaffold smoke test | PASS | Generated scaffold exposes health/project endpoints and blocks implementation approval. |
+| Local UI server | PASS | `createUiServer()` is covered by HTTP API test; `npm run ui` starts local demo UI. |
 | Minimal technical baseline | PASS | `package.json`, `tools/project-factory/`, and `tests/` exist. |
 | Market/user claims sourced | WARNING | Skeleton only; phase 02 required. |
 | Legal/privacy/AI/security review complete | WARNING | Skeleton only; phase 03 required. |

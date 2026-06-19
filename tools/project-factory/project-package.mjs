@@ -31,8 +31,11 @@ export async function createProjectPackage({ briefPath, outDir, includeScaffold 
     "PRD.md": renderPrd(project),
     "BACKLOG.md": renderBacklog(project),
     "RISKS.md": renderRisks(project),
+    "APPROVAL-GATES.md": renderApprovalGates(project),
+    "AI-REVIEW-PROMPT.md": renderAiReviewPrompt(project),
     "VERIFICATION.md": renderVerification(project),
     "AGENTS.md": renderAgents(project),
+    "approval-gates.json": JSON.stringify(approvalGatesToJson(project), null, 2) + "\n",
     "project.json": JSON.stringify(projectToJson(project), null, 2) + "\n"
   };
 
@@ -246,6 +249,8 @@ Status: generated package requires review
 | --- | --- | --- |
 | Project package generated | PASS | Files exist for ${project.slug}. |
 | Requirements have stable IDs | PASS | ${project.requirements.map((req) => req.id).join(", ")} |
+| Approval gates defined | PASS | APPROVAL-GATES.md and approval-gates.json exist. |
+| Legal/privacy/security/AI approvals completed | FAIL | Human approval gates are still NEEDS_HUMAN_REVIEW. |
 | Implementation approved | FAIL | Technical plan is not approved yet. |
 | Release approved | FAIL | No implementation, test, UAT, or release gate has passed. |
 `;
@@ -270,18 +275,77 @@ This package is a project-creation output. Agents may refine documents, but impl
 `;
 }
 
+function renderApprovalGates(project) {
+  const rows = buildApprovalGates(project)
+    .map((gate) => `| ${gate.id} | ${gate.area} | ${gate.status} | ${gate.owner} | ${gate.reason} |`)
+    .join("\n");
+
+  return `# Approval Gates
+
+Status: human review required
+
+These gates are not legal, privacy, security, or AI-risk approvals. They are the checklist that blocks implementation and release until a qualified human owner reviews the project.
+
+| ID | Area | Status | Owner | Reason |
+| --- | --- | --- | --- | --- |
+${rows}
+
+## Rule
+
+Implementation may start only after product owner approval and a technical plan. Release may start only after legal, privacy, security, AI-risk, verification, and UAT gates are resolved.
+`;
+}
+
+function renderAiReviewPrompt(project) {
+  return `# AI Review Prompt
+
+Status: optional external AI review prompt
+
+Use this prompt with an approved AI model or internal reviewer. Do not treat the response as a final decision.
+
+\`\`\`text
+You are reviewing a generated project package.
+
+Project: ${project.name}
+Goal: ${project.goal}
+Users: ${project.users}
+MVP: ${project.mvp}
+Constraints: ${project.constraints}
+
+Review the package for:
+1. missing requirements,
+2. unclear MVP scope,
+3. legal/privacy/security/AI-risk concerns,
+4. implementation risks,
+5. whether the project is safe for a Monday smoke demo.
+
+Return:
+- top 5 risks,
+- recommended approval gate statuses,
+- questions for human owner,
+- whether implementation should remain blocked.
+\`\`\`
+`;
+}
+
 function renderScaffold(project) {
   return {
     "scaffold/README.md": `# ${project.name} Scaffold
 
-This is a generated starter scaffold. It is intentionally minimal and should not be treated as production-ready software.
+This is a generated starter app scaffold. It is intentionally minimal and should not be treated as production-ready software.
 
 ## Commands
 
 \`\`\`bash
 npm test
-node src/index.mjs
+npm start
 \`\`\`
+
+## Endpoints
+
+- \`GET /\` - simple HTML project dashboard
+- \`GET /health\` - health status
+- \`GET /project\` - project metadata and approval status
 `,
     "scaffold/package.json": JSON.stringify({
       name: `${project.slug}-scaffold`,
@@ -297,29 +361,131 @@ node src/index.mjs
       }
     }, null, 2) + "\n",
     "scaffold/src/index.mjs": `import { fileURLToPath } from "node:url";
+import http from "node:http";
+
+const project = {
+  name: ${JSON.stringify(project.name)},
+  slug: ${JSON.stringify(project.slug)},
+  status: "scaffold-generated",
+  implementationApproved: false,
+  approvalGates: [
+    { id: "GATE-LEGAL", status: "NEEDS_HUMAN_REVIEW" },
+    { id: "GATE-PRIVACY", status: "NEEDS_HUMAN_REVIEW" },
+    { id: "GATE-SECURITY", status: "NEEDS_HUMAN_REVIEW" },
+    { id: "GATE-AI-RISK", status: "NEEDS_HUMAN_REVIEW" },
+    { id: "GATE-TECHNICAL-PLAN", status: "BLOCKED" },
+    { id: "GATE-RELEASE", status: "BLOCKED" }
+  ]
+};
 
 export function describeProject() {
-  return {
-    name: ${JSON.stringify(project.name)},
-    slug: ${JSON.stringify(project.slug)},
-    status: "scaffold-generated",
-    implementationApproved: false
-  };
+  return project;
+}
+
+export function createServer() {
+  return http.createServer((req, res) => {
+    const url = new URL(req.url, "http://localhost");
+
+    if (url.pathname === "/health") {
+      return sendJson(res, 200, { status: "ok", project: project.slug });
+    }
+
+    if (url.pathname === "/project") {
+      return sendJson(res, 200, describeProject());
+    }
+
+    if (url.pathname === "/") {
+      return sendHtml(res, renderHomePage());
+    }
+
+    return sendJson(res, 404, { error: "not_found" });
+  });
+}
+
+function sendJson(res, statusCode, payload) {
+  res.writeHead(statusCode, { "content-type": "application/json; charset=utf-8" });
+  res.end(JSON.stringify(payload, null, 2));
+}
+
+function sendHtml(res, html) {
+  res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
+  res.end(html);
+}
+
+function renderHomePage() {
+  const gates = project.approvalGates
+    .map((gate) => \`<li><strong>\${gate.id}</strong>: \${gate.status}</li>\`)
+    .join("");
+
+  return \`<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>\${project.name}</title>
+  <style>
+    body { font-family: Inter, system-ui, sans-serif; margin: 32px; color: #03173B; }
+    main { max-width: 760px; }
+    code, pre { background: #F2F4F8; padding: 2px 6px; border-radius: 4px; }
+    .blocked { color: #C2000F; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>\${project.name}</h1>
+    <p>Status: <strong>\${project.status}</strong></p>
+    <p>Implementation approved: <span class="blocked">\${project.implementationApproved}</span></p>
+    <h2>Approval gates</h2>
+    <ul>\${gates}</ul>
+    <p>This scaffold is a starter app for validation, not production software.</p>
+  </main>
+</body>
+</html>\`;
 }
 
 if (fileURLToPath(import.meta.url) === process.argv[1]) {
-  console.log(JSON.stringify(describeProject(), null, 2));
+  const port = Number(process.env.PORT || 0);
+  const server = createServer();
+  server.listen(port, () => {
+    const address = server.address();
+    console.log(JSON.stringify({
+      status: "listening",
+      url: \`http://localhost:\${address.port}\`,
+      project: describeProject()
+    }, null, 2));
+  });
 }
 `,
     "scaffold/tests/smoke.test.mjs": `import test from "node:test";
 import assert from "node:assert/strict";
-import { describeProject } from "../src/index.mjs";
+import { createServer, describeProject } from "../src/index.mjs";
 
 test("generated scaffold describes the project and blocks implementation approval", () => {
   const project = describeProject();
   assert.equal(project.name, ${JSON.stringify(project.name)});
   assert.equal(project.slug, ${JSON.stringify(project.slug)});
   assert.equal(project.implementationApproved, false);
+});
+
+test("generated scaffold serves health and project endpoints", async () => {
+  const server = createServer();
+  await new Promise((resolve) => server.listen(0, resolve));
+  const { port } = server.address();
+
+  try {
+    const health = await fetch(\`http://localhost:\${port}/health\`).then((response) => response.json());
+    assert.equal(health.status, "ok");
+    assert.equal(health.project, ${JSON.stringify(project.slug)});
+
+    const project = await fetch(\`http://localhost:\${port}/project\`).then((response) => response.json());
+    assert.equal(project.slug, ${JSON.stringify(project.slug)});
+    assert.equal(project.implementationApproved, false);
+
+    const home = await fetch(\`http://localhost:\${port}/\`).then((response) => response.text());
+    assert.match(home, /Approval gates/);
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+  }
 });
 `
   };
@@ -334,8 +500,64 @@ function projectToJson(project) {
     goal: project.goal,
     requirements: project.requirements,
     risks: project.risks,
+    approval_gates: buildApprovalGates(project),
     phases: project.phases
   };
+}
+
+function approvalGatesToJson(project) {
+  return {
+    schema_version: "0.1.0",
+    project: project.slug,
+    gates: buildApprovalGates(project)
+  };
+}
+
+function buildApprovalGates(project) {
+  return [
+    {
+      id: "GATE-LEGAL",
+      area: "legal",
+      status: "NEEDS_HUMAN_REVIEW",
+      owner: "TBD",
+      reason: "Generated project artifacts must not be treated as legal advice."
+    },
+    {
+      id: "GATE-PRIVACY",
+      area: "privacy",
+      status: "NEEDS_HUMAN_REVIEW",
+      owner: "TBD",
+      reason: "Inputs, logs, generated artifacts, and future app data may contain personal or sensitive data."
+    },
+    {
+      id: "GATE-SECURITY",
+      area: "security",
+      status: "NEEDS_HUMAN_REVIEW",
+      owner: "TBD",
+      reason: "Generated scaffold and future dependencies require security review before production use."
+    },
+    {
+      id: "GATE-AI-RISK",
+      area: "ai-risk",
+      status: "NEEDS_HUMAN_REVIEW",
+      owner: "TBD",
+      reason: "AI-generated project decisions need human review and may require stricter controls."
+    },
+    {
+      id: "GATE-TECHNICAL-PLAN",
+      area: "technical-plan",
+      status: "BLOCKED",
+      owner: "TBD",
+      reason: "Implementation remains blocked until a technical plan is approved."
+    },
+    {
+      id: "GATE-RELEASE",
+      area: "release",
+      status: "BLOCKED",
+      owner: "TBD",
+      reason: `Release is blocked for ${project.slug} until implementation, tests, UAT, and review gates pass.`
+    }
+  ];
 }
 
 function getField(text, label) {

@@ -16,6 +16,8 @@ The current repository is a documentation-first multi-agent framework for Claude
 - A project factory that can turn a short brief into a structured project package.
 - An idea selector that can rank several candidate project ideas and choose one for a demo or next project package.
 - A generator of project-ready artifacts: product definition, requirements, research notes, PRD, design spec, backlog, technical plan, verification gates, and release checklist.
+- A local demo UI for ranking candidate ideas before generating project packages.
+- A starter HTTP scaffold that proves generated projects can start as runnable software, while keeping implementation approval blocked.
 - A phase loop for product work: discuss, research, plan, execute, verify, audit, and decide.
 - A traceability system connecting requirements, phases, plans, tasks, verification, UAT, and release decisions.
 - A governance layer for legal, privacy, AI-risk, security, and audit checkpoints.
@@ -24,10 +26,12 @@ The current repository is a documentation-first multi-agent framework for Claude
 
 - Not a legal opinion engine.
 - Not an autonomous release authority.
+- Not a live AI model yet; current scoring is deterministic and explainable.
 - Not merely a tool for managing this repository.
 - Not just a code generator; code generation is downstream of project definition and approval.
+- Not a substitute for real legal, privacy, security, or AI-risk approval.
 - Not a replacement for human product ownership, legal review, security review, or DPIA ownership.
-- Not yet a runnable application. No production app source code was found during discovery.
+- Not yet a production application. The generated scaffold is a runnable starter only.
 - Not a market-validated product yet. Market statements must remain hypotheses until sourced.
 
 ## Target Users

@@ -135,4 +135,12 @@ npm test
 npm run smoke:monday -- --ideas examples/briefs/monday-ideas.sample.md --out generated-projects
 ```
 
-Wynik trafia do `generated-projects/`, zawiera ranking pomysłów w `monday-selection/`, wybrany brief oraz pakiet projektu z `PROJECT.md`, `REQUIREMENTS.md`, `ROADMAP.md`, `PRD.md`, `BACKLOG.md`, `RISKS.md`, `VERIFICATION.md`, `AGENTS.md`, `project.json` i starterem `scaffold/`.
+Wynik trafia do `generated-projects/`, zawiera ranking pomysłów w `monday-selection/`, wybrany brief oraz pakiet projektu z `PROJECT.md`, `REQUIREMENTS.md`, `ROADMAP.md`, `PRD.md`, `BACKLOG.md`, `RISKS.md`, `APPROVAL-GATES.md`, `AI-REVIEW-PROMPT.md`, `VERIFICATION.md`, `AGENTS.md`, `approval-gates.json`, `project.json` i starterem `scaffold/`.
+
+Opcjonalny widok UI:
+
+```bash
+npm run ui
+```
+
+Otwórz `http://localhost:3020`, wklej 2-6 pomysłów i sprawdź ranking.
