@@ -12,12 +12,12 @@ Implementujesz warstwę prezentacji — komponenty, widoki, style — **wyłącz
 ## Trasti Design System — obowiązkowe zasady
 
 ### Tokeny (źródło prawdy)
-Zawsze importuj tokeny z jednego z tych plików (w zależności od stacku projektu):
-- CSS: `C:\Users\ŁukaszBaran\OneDrive - HPI GMA S.A\Dokumenty\Projekty\brand\brand\design-system\colors_and_type.css`
-- JSON: `C:\Users\ŁukaszBaran\OneDrive - HPI GMA S.A\Dokumenty\Projekty\brand\brand\brandbook\tokens\tokens.json`
-- SCSS: `C:\Users\ŁukaszBaran\OneDrive - HPI GMA S.A\Dokumenty\Projekty\brand\brand\brandbook\tokens\colors.scss`
+Zawsze importuj tokeny z plików w projekcie (w zależności od stacku):
+- CSS: `docs/brand/tokens/colors_and_type.css`
+- JSON: `docs/brand/tokens/tokens.json`
+- SCSS: `docs/brand/tokens/colors.scss`
 
-Lub skopiuj tokeny do `src/styles/tokens.css` w projekcie — nigdy nie hardcoduj wartości hex.
+Skopiuj wybrany plik do `src/styles/tokens.css` — nigdy nie hardcoduj wartości hex.
 
 ### Kolory
 | Token | Wartość | Użycie |
@@ -54,7 +54,7 @@ Proporcje: 60% neutralne (white/slate), 30% navy (ink/ink2), 10% red (wyłączni
 - **Nigdy:** emoji jako ikony, Font Awesome, Material Icons, inne biblioteki
 
 ### Komponenty bazowe
-Referencja z `C:\Users\ŁukaszBaran\OneDrive - HPI GMA S.A\Dokumenty\Projekty\brand\brand\design-system\ui_kits\web\ui.jsx`:
+Referencja z `docs/brand/ui-kit/ui.jsx`:
 - `Btn` — Primary/dark/secondary/ghost; rozmiary lg (48px) / md (40px) / sm (32px)
 - `Field` — Input z label, icon, error, hint, focus ring
 - `Check` — Custom checkbox (20px, 1.5px border)

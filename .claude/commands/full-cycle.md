@@ -51,11 +51,27 @@ Uruchom sub-agenta `architect` z opisem funkcjonalności i nazwą brancha.
 
 ## Etap 3: Implementacja
 
+Sprawdź pole **Typ projektu** w CLAUDE.md i wybierz ścieżkę:
+
+### Ścieżka A — backend-only
 Uruchom sub-agenta `developer` przekazując ścieżkę do zatwierdzonego ADR i nazwę brancha.
 
-⚠️ Jeśli Developer zgłosi problem z projektem Architekta → wróć do Etapu 2.
+### Ścieżka B — fullstack / frontend-only
+**Krok 3a — UX Design:**
+Uruchom sub-agenta `ux` z opisem funkcjonalności i zatwierdzoną architekturą (ADR).
 
-Po zakończeniu Developer commituje zmiany na feature branchu.
+❓ **ZATRZYMAJ się i czekaj na akceptację specyfikacji UX przed przejściem dalej.**
+- Zaakceptuję → przejdź do 3b
+- Odrzucę z uwagami → wróć do `ux` z feedback'iem (max 2 iteracje)
+
+**Krok 3b — Implementacja równoległa:**
+Uruchom jednocześnie:
+- Sub-agenta `developer` (backend: API, serwisy, migracje) — wg ADR
+- Sub-agenta `developer-ui` (frontend: komponenty, widoki) — wg specyfikacji UX z `docs/ux/`
+
+⚠️ Jeśli któryś agent zgłosi problem z ADR lub spec UX → wróć do odpowiedniego etapu.
+
+Po zakończeniu obaj agenci commitują zmiany na feature branchu.
 
 ---
 
@@ -79,11 +95,12 @@ Wygeneruj RUN_ID poleceniem (auto-wykrywa platformę):
 date +%Y%m%d-%H%M%S 2>/dev/null || powershell -NoProfile -Command "(Get-Date).ToString('yyyyMMdd-HHmmss')"
 ```
 
-Uruchom RÓWNOLEGLE czterech audytorów z zakresem zmian i ścieżkami raportów:
+Uruchom RÓWNOLEGLE audytorów z zakresem zmian i ścieżkami raportów:
 - `auditor-security` → `docs/audits/security-{RUN_ID}.md`
 - `auditor-performance` → `docs/audits/performance-{RUN_ID}.md`
 - `auditor-compliance` → `docs/audits/compliance-{RUN_ID}.md`
 - `auditor-quality` → `docs/audits/quality-{RUN_ID}.md`
+- `auditor-ux` → `docs/audits/ux-{RUN_ID}.md` *(tylko jeśli projekt ma frontend — typ fullstack lub frontend-only)*
 
 | Severity | Akcja |
 |----------|-------|
@@ -118,7 +135,8 @@ Zapisz `docs/audits/manifest-{RUN_ID}.json`:
     "security": "docs/audits/security-{RUN_ID}.md",
     "performance": "docs/audits/performance-{RUN_ID}.md",
     "compliance": "docs/audits/compliance-{RUN_ID}.md",
-    "quality": "docs/audits/quality-{RUN_ID}.md"
+    "quality": "docs/audits/quality-{RUN_ID}.md",
+    "ux": "docs/audits/ux-{RUN_ID}.md"
   },
   "blockers": [],
   "decisions_required": []

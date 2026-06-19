@@ -172,18 +172,15 @@ Kluczowe słowo w nagłówku z czerwonym podkreśleniem:
 
 ---
 
-## Pliki źródłowe (absolutne ścieżki)
+## Pliki źródłowe (ścieżki względne w projekcie)
 
 ```
-Tokeny JSON:    brand\brandbook\tokens\tokens.json
-Tokeny CSS:     brand\brandbook\tokens\colors.css
-Tokeny SCSS:    brand\brandbook\tokens\colors.scss
-Design CSS:     brand\design-system\colors_and_type.css
-CLAUDE.md:      brand\design-system\CLAUDE.md
-React UI kit:   brand\design-system\ui_kits\web\ui.jsx
-Logo SVG:       brand\design-system\assets\trasti-logo-lockup.svg
-Logo white:     brand\design-system\assets\trasti-logo-lockup-white.svg
-Preview HTML:   brand\design-system\preview\
+Tokeny JSON:       docs/brand/tokens/tokens.json
+Tokeny CSS:        docs/brand/tokens/colors.css
+Tokeny SCSS:       docs/brand/tokens/colors.scss
+Design tokens CSS: docs/brand/tokens/colors_and_type.css
+Zasady dla Claude: docs/brand/design-system-claude.md
+Wytyczne pełne:    docs/brand/design-system-readme.md
+React UI kit:      docs/brand/ui-kit/ui.jsx
+Skrót wytycznych:  docs/brand/GUIDELINES.md
 ```
-
-Ścieżka bazowa: `C:\Users\ŁukaszBaran\OneDrive - HPI GMA S.A\Dokumenty\Projekty\brand\brand\`

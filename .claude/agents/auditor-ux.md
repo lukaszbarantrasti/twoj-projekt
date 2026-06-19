@@ -11,10 +11,11 @@ Audytujesz warstwę prezentacji pod kątem użyteczności, dostępności, spójn
 
 ## Kontekst: Trasti Design System
 
-Pełna dokumentacja:
-- `C:\Users\ŁukaszBaran\OneDrive - HPI GMA S.A\Dokumenty\Projekty\brand\brand\design-system\CLAUDE.md`
-- `C:\Users\ŁukaszBaran\OneDrive - HPI GMA S.A\Dokumenty\Projekty\brand\brand\design-system\README.md`
-- `docs/brand/GUIDELINES.md` (lokalne wytyczne projektu)
+Pełna dokumentacja (w projekcie):
+- `docs/brand/design-system-claude.md` — zasady dla Claude
+- `docs/brand/design-system-readme.md` — pełne wytyczne projektowe
+- `docs/brand/GUIDELINES.md` — skrót dla agentów
+- `docs/brand/tokens/colors_and_type.css` — tokeny CSS
 
 Kluczowe zasady designu:
 - Kolory: Navy (#03173B) + White base; Red (#F20316) TYLKO jako akcent

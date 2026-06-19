@@ -1,0 +1,52 @@
+// ============================================================
+//  Trasti — Brand Color Tokens (SCSS)
+//  @use "tokens/colors" as t;  ->  color: t.$red;
+// ============================================================
+
+// — Brand / primary —
+$red:        #F20316; // Trasti red — primary accent
+$red-dark:   #C2000F; // hover / pressed
+$ink:        #03173B; // Trasti navy — headings, bars
+$ink-2:      #0A2150; // lighter navy — gradient top
+
+// — Neutrals —
+$slate-600:  #657290; // muted body / secondary text
+$slate-400:  #97A0B2; // tertiary / captions
+$line:       #E3E7EE; // borders, gridlines
+$surface-2:  #EAEDF2; // decorative shapes
+$surface-1:  #F2F4F8; // panel background
+$zebra:      #F7F8FB; // zebra rows
+$white:      #FFFFFF;
+
+// — Red tints —
+$red-bd:     #FAD2D5; // chip border
+$red-soft:   #FFF1F2; // soft fill / hover
+
+// — Gradients —
+$grad-slide: linear-gradient(120deg, #FFFFFF 0%, #FFFFFF 60%, #F2F4F8 100%);
+$grad-navy:  linear-gradient(180deg, #0A2150 0%, #03173B 100%);
+
+// — Elevation —
+$shadow-sm:  0 4px 10px rgba(3,23,59,0.10);
+$shadow-md:  0 6px 14px rgba(3,23,59,0.18);
+$shadow-lg:  0 30px 70px rgba(3,23,59,0.25);
+
+// — Radii —
+$radius-sm:   6px;
+$radius-md:   8px;
+$radius-pill: 20px;
+
+// — Map (for programmatic use) —
+$trasti-colors: (
+  "red":       $red,
+  "red-dark":  $red-dark,
+  "ink":       $ink,
+  "ink-2":     $ink-2,
+  "slate-600": $slate-600,
+  "slate-400": $slate-400,
+  "line":      $line,
+  "surface-2": $surface-2,
+  "surface-1": $surface-1,
+  "zebra":     $zebra,
+  "white":     $white,
+);

@@ -1,0 +1,40 @@
+/* ============================================================
+   Trasti — Brand Color Tokens (CSS custom properties)
+   Import: <link rel="stylesheet" href="tokens/colors.css">
+   Then use:  color: var(--t-red);  background: var(--t-ink);
+   ============================================================ */
+
+:root {
+  /* — Brand / primary — */
+  --t-red:        #F20316;  /* Trasti red — primary accent, CTAs, highlights */
+  --t-red-dark:   #C2000F;  /* hover / pressed / gradients on red */
+  --t-ink:        #03173B;  /* Trasti navy — headings, bars, primary text */
+  --t-ink-2:      #0A2150;  /* lighter navy — top stop of navy gradients */
+
+  /* — Neutrals (cool grey scale) — */
+  --t-slate-600:  #657290;  /* muted body / secondary text */
+  --t-slate-400:  #97A0B2;  /* tertiary text, captions, axis labels */
+  --t-line:       #E3E7EE;  /* hairlines, borders, gridlines */
+  --t-surface-2:  #EAEDF2;  /* decorative shapes, soft fills */
+  --t-surface-1:  #F2F4F8;  /* panel / section background */
+  --t-zebra:      #F7F8FB;  /* zebra rows, subtle alternating bands */
+  --t-white:      #FFFFFF;
+
+  /* — Tints of red (for chips, badges, soft states) — */
+  --t-red-bd:     #FAD2D5;  /* red border on white chips */
+  --t-red-soft:   #FFF1F2;  /* faint red fill / hover background */
+
+  /* — Gradients — */
+  --t-grad-slide: linear-gradient(120deg, #FFFFFF 0%, #FFFFFF 60%, #F2F4F8 100%);
+  --t-grad-navy:  linear-gradient(180deg, #0A2150 0%, #03173B 100%);
+
+  /* — Elevation — */
+  --t-shadow-sm:  0 4px 10px rgba(3,23,59,0.10);
+  --t-shadow-md:  0 6px 14px rgba(3,23,59,0.18);
+  --t-shadow-lg:  0 30px 70px rgba(3,23,59,0.25);
+
+  /* — Radii — */
+  --t-radius-sm:  6px;
+  --t-radius-md:  8px;
+  --t-radius-pill: 20px;
+}

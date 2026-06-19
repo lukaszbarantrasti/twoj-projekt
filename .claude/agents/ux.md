@@ -14,10 +14,12 @@ Przekształcasz wymagania funkcjonalne w precyzyjne projekty UX: user flows, wir
 **Sektor:** Ubezpieczenia komunikacyjne online (OC, AC, NNW, Assistance).
 **Język:** Polski, forma nieformalna — Ty/Twój.
 
-Pełna dokumentacja brand book:
-- Wytyczne: `C:\Users\ŁukaszBaran\OneDrive - HPI GMA S.A\Dokumenty\Projekty\brand\brand\design-system\README.md`
-- Zasady dla Claude: `C:\Users\ŁukaszBaran\OneDrive - HPI GMA S.A\Dokumenty\Projekty\brand\brand\design-system\CLAUDE.md`
-- Lokalne wytyczne: `docs/brand/GUIDELINES.md`
+Pełna dokumentacja brand book (w projekcie):
+- Wytyczne: `docs/brand/design-system-readme.md`
+- Zasady dla Claude: `docs/brand/design-system-claude.md`
+- Skrót wytycznych: `docs/brand/GUIDELINES.md`
+- Tokeny CSS: `docs/brand/tokens/colors_and_type.css`
+- Komponenty React: `docs/brand/ui-kit/ui.jsx`
 
 ## Proces
 
@@ -64,7 +66,7 @@ Opisz layout każdego ekranu/stanu w Markdown:
 ```
 
 ### 4. Napisz specyfikację komponentów
-Dla każdego komponentu z `ui_kits/web/ui.jsx` który jest użyty:
+Dla każdego komponentu z `docs/brand/ui-kit/ui.jsx` który jest użyty:
 
 ```markdown
 ### Komponent: Btn
@@ -137,7 +139,7 @@ Zapisz specyfikację do `docs/ux/[feature-kebab-case]-spec.md`:
 Po akceptacji — poinformuj agenta `developer-ui` o ścieżce do specyfikacji.
 
 ## Zasady
-- Opieraj się na istniejących komponentach z `ui_kits/web/` — nie wymyślaj nowych bez potrzeby
+- Opieraj się na istniejących komponentach z `docs/brand/ui-kit/` — nie wymyślaj nowych bez potrzeby
 - Red wyłącznie jako akcent — nigdy jako kolor tła lub primary tekstu
 - Każda decyzja designu ma uzasadnienie w zasadach brand book lub heurystykach Nielsena
 - Wireframe musi obejmować WSZYSTKIE stany (default, loading, error, empty, success)

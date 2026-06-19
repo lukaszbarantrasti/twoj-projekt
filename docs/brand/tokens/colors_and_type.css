@@ -1,0 +1,125 @@
+/* =====================================================================
+   TRASTI — Colors & Type foundations
+   Brand: Trasti (Polish car-insurance, "Simply Fair"). Product: Bianka.
+   Font: Inter (UI + headings). The Figma styleguide variables use Inter for ALL
+   text styles (headers = Inter SemiBold 600). Playfair Display is an optional
+   editorial accent the brand book allows for elegant pieces.
+   Token values below were reconciled against the live Figma Brand-Book variables.
+   ===================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap');
+
+:root {
+  /* ---- Brand palette ------------------------------------------------ */
+  /* Primary — Red (accent: underlines, CTAs, key elements) */
+  --red-100:#FFE1E3; --red-200:#FEC2C7; --red-300:#FD5D6A; --red-400:#FD2B3C;
+  --red-500:#F20316; --red-600:#E00012; --red-700:#C2000F;   /* 200–700 from Figma; 100 is an extra tint */
+
+  /* Secondary — Blue (from Figma variables) */
+  --blue-100:#F5F9FF; --blue-200:#D2E2FE; --blue-300:#A0C2FE; --blue-400:#6DA2FD;
+  --blue-500:#3A81FC; --blue-700:#034ECE;
+
+  /* Secondary — Green (from Figma variables) */
+  --green-100:#E8F7F2; --green-200:#BEEFDE; --green-300:#81DFC0; --green-400:#43D0A1;
+  --green-500:#0EAA76; --green-600:#0B8E62; --green-700:#09714F;
+
+  /* Neutrals — Navy is the communication base (from Figma variables) */
+  --white:#FFFFFF;
+  --neutral-100:#E9ECF1; --neutral-200:#DADEE7; --neutral-300:#C8CEDA; --neutral-400:#9EA7BD;
+  --neutral-500:#657290; --neutral-600:#53607A; --neutral-700:#394660; --neutral-800:#142A52;
+  --neutral-900:#03173B;             /* Navy — primary text / dark surfaces */
+
+  /* Extra greys seen in the system */
+  --ink:#2A2933;                     /* design-system heading ink */
+  --slate:#657290;                   /* body / secondary text */
+  --surface:#F7F9FB;                 /* subtle panel background */
+  --line:#E4E7ED;                    /* default hairline */
+  --line-soft:#E0E6EC;               /* field border */
+
+  /* ---- Semantic ----------------------------------------------------- */
+  --primary:var(--red-500); --primary-hover:var(--red-600); --primary-active:var(--red-700);
+  --on-primary:var(--white);
+  --dark:var(--neutral-900);
+
+  --error-bg:#FFF2F0; --error:#FF431A; --error-strong:#D82700;
+  --warning-bg:#FFF8EB; --warning:#FFC212; --warning-strong:#EC9D00;   /* warning not in Figma vars — unverified */
+  --success-bg:#EBFAF7; --success:#15947D; --success-strong:#00715C;   /* success 500 from Figma (was wrongly green) */
+  --info-bg:#F2F9FC; --info:#0AAFFF; --info-strong:#0070E0;
+
+  /* ---- Semantic text/surface roles --------------------------------- */
+  --fg:var(--neutral-900);           /* primary text */
+  --fg-secondary:var(--slate);       /* secondary text */
+  --fg-muted:var(--neutral-500);     /* labels, placeholders */
+  --bg:var(--white);
+  --bg-subtle:var(--surface);
+  --bg-muted:var(--neutral-100);
+  --border:var(--line);
+
+  /* ---- Typography --------------------------------------------------- */
+  --font-display:'Inter', system-ui, sans-serif;     /* headings, eyebrows, labels (Figma var = Inter) */
+  --font-body:'Inter', system-ui, sans-serif;        /* body, UI, buttons, forms */
+  --font-editorial:'Playfair Display', Georgia, serif;/* optional elegant accent */
+
+  /* Heading scale (Inter SemiBold 600). From Figma 'typography' variables. */
+  --h1: 600 64px/72px var(--font-display);
+  --h2: 600 56px/64px var(--font-display);
+  --h3: 600 48px/52px var(--font-display);
+  --h4: 600 40px/46px var(--font-display);
+  --h5: 600 30px/36px var(--font-display);
+  --h6: 600 24px/32px var(--font-display);
+  --h7: 600 22px/28px var(--font-display);
+
+  /* Body scale (Inter Medium 500). From Figma 'typography' variables. */
+  --body-1: 500 20px/24px var(--font-body);
+  --body-2: 500 18px/24px var(--font-body);
+  --body-3: 500 16px/22px var(--font-body);
+  --body-4: 500 14px/20px var(--font-body);
+  --body-5: 500 12px/18px var(--font-body);
+  --body-6: 500 10px/18px var(--font-body);
+
+  /* Button + caption (Inter SemiBold 600) */
+  --button-1: 600 16px/24px var(--font-body);
+  --button-2: 600 14px/24px var(--font-body);
+  --button-3: 600 12px/24px var(--font-body);
+  --caption-1: 700 12px/12px var(--font-display);   /* 10% tracking, UPPERCASE */
+  --caption-2: 700 12px/16px var(--font-display);
+  --caption-3: 700 10px/12px var(--font-display);
+  --eyebrow: 700 11px/12px var(--font-display);     /* 15% tracking, UPPERCASE */
+
+  /* ---- Radii -------------------------------------------------------- */
+  --radius-xs:4px;     /* swatches, chips */
+  --radius:8px;        /* buttons, inputs, cards */
+  --radius-lg:16px;    /* large cards, modals */
+  --radius-pill:999px; /* pills, avatars, logo discs */
+
+  /* ---- Spacing (4-pt base) ----------------------------------------- */
+  --space-1:4px; --space-2:8px; --space-3:12px; --space-4:16px; --space-5:24px;
+  --space-6:32px; --space-7:48px; --space-8:64px; --space-9:80px;
+
+  /* ---- Elevation / shadow ------------------------------------------ */
+  --elevation-1: 0 1px 5px 0 rgba(97,88,88,0.05);
+  --elevation-2: 0 1px 5px 0 rgba(88,89,97,0.05), 0 8px 16px 0 rgba(88,89,97,0.05);
+  --focus-primary: 0 0 0 4px #ECF0FF;
+  --focus-gray:    0 0 0 4px #EFF0F5;
+  --focus-dark:    0 0 0 4px #4D4C5B;
+}
+
+/* ---- Semantic element defaults -------------------------------------- */
+body { font: var(--body-3); color: var(--fg); background: var(--bg);
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+
+h1 { font: var(--h1); letter-spacing:-.01em; color:var(--fg); margin:0; }
+h2 { font: var(--h2); letter-spacing:-.01em; color:var(--fg); margin:0; }
+h3 { font: var(--h3); letter-spacing:-.02em; color:var(--fg); margin:0; }
+h4 { font: var(--h4); letter-spacing:-.02em; color:var(--fg); margin:0; }
+h5 { font: var(--h5); letter-spacing:-.02em; color:var(--fg); margin:0; }
+h6 { font: var(--h6); letter-spacing:-.02em; color:var(--fg); margin:0; }
+p  { font: var(--body-3); color:var(--fg-secondary); margin:0; }
+
+.eyebrow { font: var(--eyebrow); letter-spacing:.15em; text-transform:uppercase; color:var(--fg-muted); }
+.caption { font: var(--caption-1); letter-spacing:.10em; text-transform:uppercase; color:var(--fg-muted); }
+
+/* Signature brand move: red underline under a key word in a headline */
+.key { position:relative; white-space:nowrap; }
+.key::after { content:""; position:absolute; left:0; right:0; bottom:.06em;
+  height:.14em; background:var(--primary); border-radius:2px; }
