@@ -36,12 +36,15 @@ Komendy `/full-cycle` i `/start` wymagają **interaktywnej sesji** — zatrzymuj
 | Agent | Rola | Kiedy używać |
 |-------|------|--------------|
 | `architect` | Projektuje architekturę, tworzy ADR i diagramy C4 | Nowa funkcjonalność lub moduł |
-| `developer` | Implementuje kod produkcyjny wg ADR | Po akceptacji ADR |
+| `ux` | Projektuje user flows, wireframes i specyfikacje UI | Przed implementacją frontendu |
+| `developer` | Implementuje backend, API i logikę biznesową wg ADR | Po akceptacji ADR (backend) |
+| `developer-ui` | Implementuje komponenty UI wg Trasti Design System | Po akceptacji specyfikacji UX |
 | `tester` | Pisze i uruchamia testy (unit/integration/E2E) | Po każdej implementacji |
 | `auditor-security` | OWASP Top 10, sekrety, CVE | Przed merge, audyt wielowymiarowy |
 | `auditor-performance` | Bottlenecki, N+1, złożoność, indeksy | Audyt wielowymiarowy |
 | `auditor-compliance` | RODO/GDPR, PII, retencja | Projekty z danymi osobowymi |
 | `auditor-quality` | SOLID/DRY/KISS, dług techniczny, CI/CD | Regularnie, przed release |
+| `auditor-ux` | Heurystyki Nielsena, WCAG 2.2 AA, Design System | Audyt wielowymiarowy, przeglądy UI |
 | `devops` | CI/CD pipeline, Docker, środowiska | Wdrożenia, konfiguracja pipeline |
 | `integrator` | Bramka dla zewnętrznych orchestratorów | Automatyzacja, zewnętrzne systemy |
 
@@ -62,10 +65,33 @@ Problemy? → [`docs/TROUBLESHOOTING.md`](docs/TROUBLESHOOTING.md)
 
 ---
 
+## Brand Book Trasti
+
+Projekt używa Trasti Design System. Pełna dokumentacja w `docs/brand/`:
+
+| Plik | Zawartość |
+|------|-----------|
+| `docs/brand/GUIDELINES.md` | Skrót wytycznych — kolory, typografia, głos |
+| `docs/brand/tokens/tokens.json` | Design tokens (JSON, Style-Dictionary) |
+| `docs/brand/tokens/colors.css` | CSS custom properties |
+| `docs/brand/tokens/colors_and_type.css` | Pełne tokeny CSS (kolory + typografia) |
+| `docs/brand/ui-kit/ui.jsx` | React komponenty bazowe |
+| `docs/brand/design-system-readme.md` | Pełne wytyczne projektowe |
+
+**Kluczowe zasady (obowiązują wszystkich agentów):**
+- Kolory: Navy `#03173B` + White base; Red `#F20316` TYLKO jako 10% akcent
+- Font: Inter — SemiBold 600 headings, Medium 500 body (tylko Inter, bez wyjątków)
+- Ikony: wyłącznie Feather/Lucide, nigdy emoji
+- Język: polski, Ty/Twój, bez korporacyjnego tonu
+- `developer-ui` implementuje UI — `developer` implementuje backend
+
+---
+
 ## Konfiguracja projektu docelowego
 <!-- Sekcja wypełniana automatycznie przez /start — nie edytuj ręcznie -->
 
 - **Nazwa projektu:** [do uzupełnienia przez /start]
+- **Typ projektu:** [backend-only / fullstack / frontend-only]
 - **Język / Framework:** [do uzupełnienia przez /start]
 - **Baza danych:** [do uzupełnienia przez /start]
 - **ORM / Query builder:** [do uzupełnienia przez /start]
@@ -96,8 +122,10 @@ tests/            — testy
 docs/
   architecture/   — ADR-y (Architecture Decision Records)
   audits/         — raporty audytów + manifesty JSON
+  brand/          — Trasti Design System (tokeny, UI kit, wytyczne)
   decisions/      — logi decyzji biznesowych
   integration/    — interfejs dla zewnętrznych systemów
+  ux/             — specyfikacje UX (flow, wireframes, kopiwriting)
 ```
 
 ---
