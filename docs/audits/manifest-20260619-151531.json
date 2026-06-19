@@ -1,0 +1,21 @@
+{
+  "run_id": "20260619-151531",
+  "audit_type": "multi-level",
+  "scope": "repository",
+  "STATUS": "AWAITING_DECISION",
+  "critical_count": 0,
+  "high_count": 4,
+  "medium_count": 3,
+  "low_count": 2,
+  "reports": {
+    "executive_summary": "docs/audits/executive-summary-20260619-151531.md",
+    "security": "docs/audits/security-20260619-151531.md",
+    "compliance": "docs/audits/compliance-20260619-151531.md",
+    "quality": "docs/audits/quality-20260619-151531.md",
+    "performance": "docs/audits/performance-20260619-151531.md",
+    "ux": "docs/audits/ux-20260619-151531.md",
+    "product_governance": "docs/audits/product-governance-20260619-151531.md"
+  },
+  "release_recommendation": "DO_NOT_RELEASE",
+  "next_recommended_phase": "01-product-intake"
+}

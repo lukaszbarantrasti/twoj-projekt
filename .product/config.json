@@ -1,0 +1,50 @@
+{
+  "schema_version": "0.1.0",
+  "product": {
+    "name": "Product Development Orchestrator",
+    "status": "discovery",
+    "artifact_root": ".product",
+    "agent_root": ".agents"
+  },
+  "workflow": {
+    "phase_loop": [
+      "discuss",
+      "research",
+      "plan",
+      "execute",
+      "verify",
+      "audit",
+      "ship_decision"
+    ],
+    "require_requirement_ids": true,
+    "require_phase_verification": true,
+    "require_human_approval_for": [
+      "legal",
+      "privacy",
+      "security",
+      "ai_risk",
+      "release"
+    ]
+  },
+  "agent_permissions": {
+    "executor_can_modify_code": true,
+    "executor_requires_approved_plan": true,
+    "reviewers_are_code_read_only": true,
+    "product_agents_write_product_artifacts_only": true
+  },
+  "status_values": {
+    "gate": [
+      "PASS",
+      "FAIL",
+      "WARNING",
+      "NEEDS_HUMAN_REVIEW",
+      "BLOCKED"
+    ],
+    "risk": [
+      "LOW",
+      "MEDIUM",
+      "HIGH",
+      "BLOCKER"
+    ]
+  }
+}
