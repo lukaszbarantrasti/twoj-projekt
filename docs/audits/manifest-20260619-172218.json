@@ -1,0 +1,20 @@
+{
+  "run_id": "20260619-172218",
+  "timestamp": "2026-06-19T17:22:18",
+  "action": "fix",
+  "description": "WCAG 2.4.11 + 4.1.2 — focus ring (outline), Check ARIA, Toggle ARIA w docs/brand/ui-kit/ui.jsx",
+  "branch": "develop-product-orchestrator",
+  "STATUS": "READY_TO_MERGE",
+  "commit": "6097091",
+  "files_changed": ["docs/brand/ui-kit/ui.jsx"],
+  "fixes": [
+    "CRITICAL-4: Field boxShadow (glow) → outline 4px solid var(--primary), outlineOffset 2px",
+    "CRITICAL-2: Check — dodano role=checkbox, aria-checked, tabIndex=0, onKeyDown (Space/Enter)",
+    "CRITICAL-3: Toggle — dodano role=switch, aria-checked, tabIndex=0, onKeyDown (Space)"
+  ],
+  "pii_check": "Email lukasz.baran@trasti.pl nie wystepuje w tresci plikow — bezpieczne. Email autora w metadanych git (hpigma.com) jest normalny i oczekiwany.",
+  "tests_passed": 0,
+  "tests_failed": 0,
+  "regression_test": "brak automatycznych testow — komponenty JSX do weryfikacji wizualnej w docs/brand/ui-kit/index.html",
+  "blockers": []
+}

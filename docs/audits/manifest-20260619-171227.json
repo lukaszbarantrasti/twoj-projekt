@@ -1,0 +1,66 @@
+{
+  "run_id": "20260619-171227",
+  "timestamp": "2026-06-19T17:12:27",
+  "scope": "pełny projekt — framework wieloagentowy + Trasti Design System",
+  "branch": "develop-product-orchestrator",
+  "STATUS": "BLOCKED_CRITICAL",
+  "critical_count": 4,
+  "high_count": 16,
+  "medium_count": 28,
+  "low_count": 20,
+  "quality_grade": "B",
+  "reports": {
+    "security": "docs/audits/security-20260619-171227.md",
+    "performance": "docs/audits/performance-20260619-171227.md",
+    "compliance": "docs/audits/compliance-20260619-171227.md",
+    "quality": "docs/audits/quality-20260619-171227.md",
+    "ux": "docs/audits/ux-20260619-171227.md",
+    "executive_summary": "docs/audits/executive-summary-20260619-171227.md"
+  },
+  "blockers": [
+    {
+      "id": "CRITICAL-1",
+      "source": "compliance",
+      "title": "PII (email) potencjalnie w historii git",
+      "action": "Sprawdź git log przed pierwszym push do GitHub"
+    },
+    {
+      "id": "CRITICAL-2",
+      "source": "ux",
+      "title": "Komponent Check bez ARIA — WCAG 4.1.2",
+      "action": "Dodaj role=checkbox, aria-checked, tabIndex do docs/brand/ui-kit/ui.jsx"
+    },
+    {
+      "id": "CRITICAL-3",
+      "source": "ux",
+      "title": "Komponent Toggle bez ARIA — WCAG 4.1.2",
+      "action": "Dodaj role=switch, aria-checked, tabIndex do docs/brand/ui-kit/ui.jsx"
+    },
+    {
+      "id": "CRITICAL-4",
+      "source": "ux",
+      "title": "Focus ring jako box-shadow (glow) w Field — WCAG 2.4.11",
+      "action": "Zamień boxShadow na outline: 4px solid w docs/brand/ui-kit/ui.jsx"
+    }
+  ],
+  "decisions_required": [
+    {
+      "id": "DEC-1",
+      "source": "security",
+      "title": "Zawężenie Write(**) w settings.json",
+      "description": "Obecne uprawnienia dają zapis do dowolnego pliku w systemie. Rekomendacja: Write(src/**), Write(tests/**), Write(docs/**)."
+    },
+    {
+      "id": "DEC-2",
+      "source": "ux",
+      "title": "Canonical zestaw tokenów CSS",
+      "description": "developer-ui.md dokumentuje --t-* (colors.css), ui.jsx używa --primary/--neutral-* (colors_and_type.css). Zdecyduj które nazewnictwo jest kanoniczne."
+    },
+    {
+      "id": "DEC-3",
+      "source": "ux",
+      "title": "Skala typograficzna h1: 27px vs 64px",
+      "description": "tokens.json i GUIDELINES.md mają h1=27px, colors_and_type.css ma h1=64px. Zweryfikuj z Figmą."
+    }
+  ]
+}
