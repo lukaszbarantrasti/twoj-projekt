@@ -5,8 +5,9 @@
   "type": "module",
   "description": "Project-creation orchestrator for turning briefs into governed project packages.",
   "scripts": {
-    "test": "node --test tests/project-package.test.mjs",
+    "test": "node --test \"tests/**/*.test.mjs\"",
     "project:create": "node tools/project-factory/create-project-package.mjs",
+    "identity:register": "node tools/project-factory/register-core-identity.mjs",
     "ideas:select": "node tools/project-factory/select-project-idea.mjs",
     "smoke:monday": "node tools/project-factory/monday-smoke.mjs",
     "ui": "node tools/project-factory/ui-server.mjs"

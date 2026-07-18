@@ -47,6 +47,29 @@ delivery model. The generated `VERIFICATION.md` reports the delivery
 model as generated but marks core identities as unregistered (FAIL)
 until humans register them.
 
+## Registering Core Identities
+
+Generated packages ship with an unregistered Core Identities table
+(`TBD` logins) and the `VERIFICATION.md` check `Core identities
+registered` set to FAIL. Register each identity with the factory CLI
+(also available as `npm run identity:register --`):
+
+```bash
+node tools/project-factory/register-core-identity.mjs --package generated-projects/<slug> --identity core-1 --login <vcs-login> --machine <os>
+```
+
+The command validates its input before writing anything: the package
+must contain all three target files, `--identity` must exist in
+`delivery-model.json`, the login must be 1-39 letters, digits, or
+hyphens with no leading or trailing hyphen, and the machine must be
+non-empty. On success it updates the identity's row in the
+`DELIVERY-MODEL.md` Core Identities table, the matching
+`core_identities` entry in `delivery-model.json`, and — once at least
+one identity is registered — flips the `VERIFICATION.md` row to PASS
+listing the registered logins. Invalid input fails with a JSON error
+and changes nothing; re-running with identical arguments reports
+`NO_OP` and leaves all files untouched.
+
 ## For External Orchestrators
 
 `delivery-model.json` is stable-schema (`schema_version: 0.1.0`) and can
@@ -56,5 +79,7 @@ stop conditions are all machine-readable.
 
 ## Source
 
-Template code: `tools/project-factory/delivery-model.mjs`. Tests:
-`tests/project-package.test.mjs`.
+Template code: `tools/project-factory/delivery-model.mjs`. Identity
+registration CLI: `tools/project-factory/register-core-identity.mjs`.
+Tests: `tests/project-package.test.mjs` and
+`tests/register-core-identity.test.mjs`.
