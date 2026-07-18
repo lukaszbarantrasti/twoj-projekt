@@ -60,7 +60,7 @@ function printHelp() {
   console.log(`Usage:
   node tools/project-factory/create-project-package.mjs --brief examples/briefs/project-brief.sample.md --out generated-projects --with-scaffold
 
-Creates a project package folder containing PROJECT.md, REQUIREMENTS.md, ROADMAP.md, PRD.md, BACKLOG.md, RISKS.md, VERIFICATION.md, AGENTS.md, and project.json.
+Creates a project package folder containing PROJECT.md, REQUIREMENTS.md, ROADMAP.md, PRD.md, BACKLOG.md, RISKS.md, APPROVAL-GATES.md, AI-REVIEW-PROMPT.md, VERIFICATION.md, AGENTS.md, DELIVERY-MODEL.md, CORE-AGENT-START-PROMPT.md, HANDOFF_CURRENT.md, approval-gates.json, delivery-model.json, and project.json.
 Use --with-scaffold to also create a minimal starter software scaffold.
 `);
 }

@@ -50,7 +50,11 @@ generated-projects/damage-photo-intake/
   AI-REVIEW-PROMPT.md
   VERIFICATION.md
   AGENTS.md
+  DELIVERY-MODEL.md
+  CORE-AGENT-START-PROMPT.md
+  HANDOFF_CURRENT.md
   approval-gates.json
+  delivery-model.json
   project.json
   scaffold/
     README.md
@@ -81,8 +85,15 @@ generated-projects/damage-photo-intake/
   PRD.md
   BACKLOG.md
   RISKS.md
+  APPROVAL-GATES.md
+  AI-REVIEW-PROMPT.md
   VERIFICATION.md
   AGENTS.md
+  DELIVERY-MODEL.md
+  CORE-AGENT-START-PROMPT.md
+  HANDOFF_CURRENT.md
+  approval-gates.json
+  delivery-model.json
   project.json
   scaffold/
     README.md
@@ -99,6 +110,7 @@ generated-projects/damage-photo-intake/
 - Generated package includes PRD and backlog skeletons.
 - Generated package includes legal/privacy/security/AI approval gates.
 - `VERIFICATION.md` blocks implementation until technical plan approval.
+- Generated package includes a delivery model, core-agent start prompt, handoff file, and machine-readable `delivery-model.json`.
 - Optional scaffold includes a minimal Node.js HTTP starter app with its own smoke test.
 - Smoke runner verifies the generated scaffold module and returns JSON with `implementationApproved: false`.
 

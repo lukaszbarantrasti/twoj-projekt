@@ -17,6 +17,7 @@ Date: 2026-06-19
 | 2026-06-19 | Codex | Added optional starter software scaffold generation. | Need to test whether the system can start software creation from a brief. | CLI `--with-scaffold` creates generated `package.json`, `src/index.mjs`, and `tests/smoke.test.mjs`; generated scaffold tests pass. | PASS |
 | 2026-06-19 | Codex | Added Monday multi-idea selector. | User clarified that board demo may present 3-4 ideas unknown in advance. | Added deterministic idea ranking, selected-brief generation, `smoke:monday` runner, tests, and sample ideas. | PASS |
 | 2026-06-19 | Codex | Implemented missing demo-readiness layers. | User asked to implement what is still missing. | Added approval gates, AI review prompt, stronger HTTP scaffold, local UI server, and tests. | PASS |
+| 2026-07-18 | Claude | Added execution delivery-model layer to generated packages. | User-supplied trusted core-agent start prompt (simple-core delivery model); request to expand the project with it. | `tools/project-factory/delivery-model.mjs`; packages now emit `DELIVERY-MODEL.md`, `CORE-AGENT-START-PROMPT.md`, `HANDOFF_CURRENT.md`, `delivery-model.json`; REQ-039/REQ-040, D-010, docs, and tests updated. | PASS |
 
 ## Logging Rule
 

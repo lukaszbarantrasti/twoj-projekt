@@ -1,5 +1,11 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
+import {
+  deliveryModelToJson,
+  renderCoreAgentStartPrompt,
+  renderDeliveryModel,
+  renderHandoff
+} from "./delivery-model.mjs";
 
 const DEFAULT_PHASES = [
   ["00-discovery", "Understand the brief and define the project package."],
@@ -35,7 +41,11 @@ export async function createProjectPackage({ briefPath, outDir, includeScaffold 
     "AI-REVIEW-PROMPT.md": renderAiReviewPrompt(project),
     "VERIFICATION.md": renderVerification(project),
     "AGENTS.md": renderAgents(project),
+    "DELIVERY-MODEL.md": renderDeliveryModel(project, { includeScaffold }),
+    "CORE-AGENT-START-PROMPT.md": renderCoreAgentStartPrompt(project),
+    "HANDOFF_CURRENT.md": renderHandoff(project),
     "approval-gates.json": JSON.stringify(approvalGatesToJson(project), null, 2) + "\n",
+    "delivery-model.json": JSON.stringify(deliveryModelToJson(project, { includeScaffold }), null, 2) + "\n",
     "project.json": JSON.stringify(projectToJson(project), null, 2) + "\n"
   };
 
@@ -250,6 +260,8 @@ Status: generated package requires review
 | Project package generated | PASS | Files exist for ${project.slug}. |
 | Requirements have stable IDs | PASS | ${project.requirements.map((req) => req.id).join(", ")} |
 | Approval gates defined | PASS | APPROVAL-GATES.md and approval-gates.json exist. |
+| Delivery model and core-agent start prompt generated | PASS | DELIVERY-MODEL.md, CORE-AGENT-START-PROMPT.md, HANDOFF_CURRENT.md, and delivery-model.json exist. |
+| Core identities registered | FAIL | Core Identities table in DELIVERY-MODEL.md still contains TBD logins. |
 | Legal/privacy/security/AI approvals completed | FAIL | Human approval gates are still NEEDS_HUMAN_REVIEW. |
 | Implementation approved | FAIL | Technical plan is not approved yet. |
 | Release approved | FAIL | No implementation, test, UAT, or release gate has passed. |
@@ -263,6 +275,12 @@ function renderAgents(project) {
 
 This package is a project-creation output. Agents may refine documents, but implementation is blocked until PRD, backlog, risk review, and technical plan are approved.
 
+## Execution Layer
+
+Once implementation is approved, agents deliver changes according to
+DELIVERY-MODEL.md (canonical). Core-agent sessions start from
+CORE-AGENT-START-PROMPT.md and keep HANDOFF_CURRENT.md updated.
+
 ## Required First Reads
 
 1. PROJECT.md
@@ -272,6 +290,8 @@ This package is a project-creation output. Agents may refine documents, but impl
 5. BACKLOG.md
 6. RISKS.md
 7. VERIFICATION.md
+8. DELIVERY-MODEL.md
+9. HANDOFF_CURRENT.md
 `;
 }
 
@@ -501,6 +521,12 @@ function projectToJson(project) {
     requirements: project.requirements,
     risks: project.risks,
     approval_gates: buildApprovalGates(project),
+    delivery_model: {
+      canonical_document: "DELIVERY-MODEL.md",
+      start_prompt: "CORE-AGENT-START-PROMPT.md",
+      handoff: "HANDOFF_CURRENT.md",
+      machine_readable: "delivery-model.json"
+    },
     phases: project.phases
   };
 }

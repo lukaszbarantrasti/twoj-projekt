@@ -1,15 +1,15 @@
 # Project State
 
-Date: 2026-06-19
+Date: 2026-07-18
 
 ## Current Position
 
 - Branch: `develop-product-orchestrator`
 - Active phase: `00-discovery` with Monday smoke-test hardening
-- Phase status: Complete, with a minimal project-package generator added
-- Current step: Run `01-product-intake` after the 2026-06-22 project-creation smoke test
-- Product status: Discovery artifacts initialized; project-creation use case clarified
-- Implementation status: Minimal CLI smoke-test implementation exists for ranking multiple project ideas, generating project packages, and optional starter software scaffolds; full application implementation not started
+- Phase status: Complete, with a minimal project-package generator and an execution delivery-model layer added
+- Current step: Run `01-product-intake`
+- Product status: Discovery artifacts initialized; project-creation use case clarified; execution layer for generated projects defined (REQ-039, REQ-040, D-010)
+- Implementation status: Minimal CLI smoke-test implementation exists for ranking multiple project ideas, generating project packages with delivery-model artifacts, and optional starter software scaffolds; full application implementation not started
 
 ## Repository Snapshot
 
@@ -30,6 +30,7 @@ Date: 2026-06-19
 - `D-007`: Treat this product as a project-creation system.
 - `D-008`: Add a minimal Node.js CLI smoke test for creating project packages before building a full app.
 - `D-009`: Add a Monday board-demo idea selector for choosing one project from 3-4 candidate ideas.
+- `D-010`: Adopt the core-agent delivery model as the execution-layer template for generated project packages.
 
 ## Blockers
 

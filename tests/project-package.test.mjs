@@ -48,7 +48,11 @@ test("createProjectPackage writes the expected Monday smoke-test artifacts", asy
     "AI-REVIEW-PROMPT.md",
     "VERIFICATION.md",
     "AGENTS.md",
+    "DELIVERY-MODEL.md",
+    "CORE-AGENT-START-PROMPT.md",
+    "HANDOFF_CURRENT.md",
     "approval-gates.json",
+    "delivery-model.json",
     "project.json",
     "scaffold/README.md",
     "scaffold/package.json",
@@ -76,6 +80,33 @@ test("createProjectPackage writes the expected Monday smoke-test artifacts", asy
   assert.match(gates, /GATE-LEGAL/);
   assert.match(gates, /NEEDS_HUMAN_REVIEW/);
 
+  const deliveryModel = await readFile(path.join(result.packageDir, "DELIVERY-MODEL.md"), "utf8");
+  assert.match(deliveryModel, /# Delivery Model For Damage Photo Intake/);
+  assert.match(deliveryModel, /Task Selection And Atomic Claim/);
+  assert.match(deliveryModel, /Never approve your own PR/);
+  assert.match(deliveryModel, /## File Scope/);
+
+  const startPrompt = await readFile(path.join(result.packageDir, "CORE-AGENT-START-PROMPT.md"), "utf8");
+  assert.match(startPrompt, /You are a CORE agent in the Damage Photo Intake repository\./);
+  assert.match(startPrompt, /STEP 0 — CHOOSE THE IDENTITY/);
+  assert.match(startPrompt, /GATE-TECHNICAL-PLAN/);
+
+  const handoff = await readFile(path.join(result.packageDir, "HANDOFF_CURRENT.md"), "utf8");
+  assert.match(handoff, /Project package generated for Damage Photo Intake/);
+  assert.match(handoff, /GATE-TECHNICAL-PLAN/);
+
+  const deliveryModelJson = JSON.parse(
+    await readFile(path.join(result.packageDir, "delivery-model.json"), "utf8")
+  );
+  assert.equal(deliveryModelJson.project, "damage-photo-intake");
+  assert.equal(deliveryModelJson.branch_name_template, "core/<login>/<issue>-<slug>");
+  assert.equal(deliveryModelJson.rules.self_approval, "forbidden");
+  assert.equal(deliveryModelJson.gates.implementation_blocker, "GATE-TECHNICAL-PLAN");
+  assert.deepEqual(deliveryModelJson.gates.pre_push, [{ command: "npm test", cwd: "scaffold" }]);
+  assert.match(deliveryModelJson.claim_protocol.winner_rule, /lowest comment id among valid CLAIMs/);
+  assert.ok(deliveryModelJson.claim_protocol.steps.some((step) => step.includes("CLAIM-RETRACT")));
+  assert.ok(deliveryModelJson.stop_conditions.length >= 5);
+
   const scaffoldPackage = await readFile(path.join(result.packageDir, "scaffold", "package.json"), "utf8");
   assert.match(scaffoldPackage, /damage-photo-intake-scaffold/);
 
@@ -93,6 +124,23 @@ test("createProjectPackage writes the expected Monday smoke-test artifacts", asy
   } finally {
     await new Promise((resolve) => server.close(resolve));
   }
+});
+
+test("scaffold-less package marks its delivery gates as TBD instead of referencing scaffold tests", async () => {
+  const outDir = await mkdtemp(path.join(tmpdir(), "project-factory-noscaffold-"));
+  const result = await createProjectPackage({
+    briefPath: path.resolve("examples/briefs/project-brief.sample.md"),
+    outDir
+  });
+
+  const deliveryModel = await readFile(path.join(result.packageDir, "DELIVERY-MODEL.md"), "utf8");
+  assert.doesNotMatch(deliveryModel, /Scaffold tests/);
+  assert.match(deliveryModel, /No runnable gate exists yet/);
+
+  const deliveryModelJson = JSON.parse(
+    await readFile(path.join(result.packageDir, "delivery-model.json"), "utf8")
+  );
+  assert.deepEqual(deliveryModelJson.gates.pre_push, []);
 });
 
 test("rankIdeas selects a feasible board-demo idea from multiple options", async () => {

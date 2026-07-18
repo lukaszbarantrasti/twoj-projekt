@@ -15,6 +15,7 @@ Date: 2026-06-19
 | D-007 | 2026-06-19 | Accepted | Treat this product as a project-creation system. | User clarified that the project will be used to create projects. | MVP must prioritize turning briefs into complete project packages before focusing on implementation automation. |
 | D-008 | 2026-06-19 | Accepted | Add a minimal Node.js CLI smoke test for project-package creation. | User wants to test on Monday, 2026-06-22, whether this system can support software project creation. | Project now has `package.json`, a no-dependency project-package generator, sample brief, and `node --test` coverage. |
 | D-009 | 2026-06-19 | Accepted | Add a deterministic idea selector for the Monday board demo. | User clarified that the demo may involve choosing one idea from 3-4 unknown candidates. | `npm run smoke:monday` ranks ideas, writes a selected brief, generates the project package, creates scaffold, and verifies scaffold behavior. |
+| D-010 | 2026-07-18 | Accepted | Adopt the trusted core-agent delivery model (adapted from the simple-core start prompt) as the execution-layer template for every generated project package. | User supplied a proven core-agent start prompt and asked to expand the project with it; generated packages had governance artifacts but no execution model. | Packages now include `DELIVERY-MODEL.md`, `CORE-AGENT-START-PROMPT.md`, `HANDOFF_CURRENT.md`, and `delivery-model.json`; repository-specific logins, boards, and gate commands are de-specialized to TBD placeholders registered by humans per project. |
 
 ## Decision Template
 

@@ -137,6 +137,8 @@ npm run smoke:monday -- --ideas examples/briefs/monday-ideas.sample.md --out gen
 
 Wynik trafia do `generated-projects/`, zawiera ranking pomysłów w `monday-selection/`, wybrany brief oraz pakiet projektu z `PROJECT.md`, `REQUIREMENTS.md`, `ROADMAP.md`, `PRD.md`, `BACKLOG.md`, `RISKS.md`, `APPROVAL-GATES.md`, `AI-REVIEW-PROMPT.md`, `VERIFICATION.md`, `AGENTS.md`, `approval-gates.json`, `project.json` i starterem `scaffold/`.
 
+Każdy pakiet zawiera też warstwę wykonawczą dla agentów realizujących projekt: `DELIVERY-MODEL.md` (kanoniczny model dostarczania — role, atomowe przejmowanie zadań, file scope, gałęzie, bramki, zasady PR/merge), `CORE-AGENT-START-PROMPT.md` (gotowy prompt startowy sesji agenta core), `HANDOFF_CURRENT.md` (przekazanie między sesjami) oraz maszynowy `delivery-model.json`. Szczegóły: [`docs/project-factory/EXECUTION-DELIVERY-MODEL.md`](docs/project-factory/EXECUTION-DELIVERY-MODEL.md).
+
 Opcjonalny widok UI:
 
 ```bash
