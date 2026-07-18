@@ -18,6 +18,7 @@ Date: 2026-06-19
 | 2026-06-19 | Codex | Added Monday multi-idea selector. | User clarified that board demo may present 3-4 ideas unknown in advance. | Added deterministic idea ranking, selected-brief generation, `smoke:monday` runner, tests, and sample ideas. | PASS |
 | 2026-06-19 | Codex | Implemented missing demo-readiness layers. | User asked to implement what is still missing. | Added approval gates, AI review prompt, stronger HTTP scaffold, local UI server, and tests. | PASS |
 | 2026-07-18 | Claude | Added execution delivery-model layer to generated packages. | User-supplied trusted core-agent start prompt (simple-core delivery model); request to expand the project with it. | `tools/project-factory/delivery-model.mjs`; packages now emit `DELIVERY-MODEL.md`, `CORE-AGENT-START-PROMPT.md`, `HANDOFF_CURRENT.md`, `delivery-model.json`; REQ-039/REQ-040, D-010, docs, and tests updated. | PASS |
+| 2026-07-18 | Claude | Created 6 delivery-model improvement issues on GitHub. | Assessment of the execution layer plus adversarial-review follow-ups; user-approved plan. | Issues #1-#6 at github.com/lukaszbarantrasti/twoj-projekt: scope-guard skeleton (P1), claim-check skeleton (P1), identity-registration CLI (P2), MD/JSON single source of truth (P2), brief-driven conditional sections (P3), simple-core upstream feedback report (P3); labels P1/P2/P3 created. | PASS |
 
 ## Logging Rule
 
