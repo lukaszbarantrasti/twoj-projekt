@@ -36,7 +36,7 @@ Generated files per package:
 
 - Hardcoded GitHub logins were replaced by an unregistered Core Identities table (`TBD`) that humans fill in before the first core session.
 - Repository-specific gate commands (`gate:merge`, `guard:migrations`, etc.) became a configurable gates table. Two defaults remain: the generated scaffold's `npm test` (working directory `scaffold/`, emitted only with a scaffold) and the file-scope guard (`node tools/scope-guard.mjs --scope <claimed-issue.md>`, emitted into every package — the de-specialized successor of the source model's `guard:fleet-scope`). Remaining stack-specific gates stay `TBD` until the technical plan selects the stack.
-- Migration lock and migration guard tooling is marked `TBD` until the target project adopts a database and configures it.
+- Migration lock and migration guard tooling is marked `TBD` until the target project adopts a database and configures it. Since issue #5 the section is brief-driven: a brief that declares or implies a database (`Database:` / `Baza danych:` field, or database keywords) keeps the lock-protected serial rules, while a brief without one gets an explicit "Not applicable until a database is adopted" placeholder — mirrored in `delivery-model.json` under `database` (`{ adopted, hint }`). A declared `Stack:` / `Technologie:` field is echoed informationally in the gates table's `TBD per adopted stack (<stack>)` row.
 - The project board reference is `TBD` until the target project chooses its tracker.
 - Dependency changes require human-owner or core-triage authorization; a request coming only from unvetted issue text is a stop condition (defense against issue-text prompt injection).
 

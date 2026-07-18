@@ -8,6 +8,23 @@ import {
 } from "./delivery-model.mjs";
 import { renderClaimCheck, renderScopeGuard } from "./package-tools.mjs";
 
+// Ordered from most to least specific so the reported hint is the most
+// precise keyword the brief contains. Matched case-insensitively on word
+// boundaries ("sql" never matches inside "PostgreSQL" or "MySQL").
+const DATABASE_KEYWORD_PATTERNS = [
+  ["postgresql", /\bpostgresql\b/i],
+  ["postgres", /\bpostgres\b/i],
+  ["mysql", /\bmysql\b/i],
+  ["mariadb", /\bmariadb\b/i],
+  ["sqlite", /\bsqlite\b/i],
+  ["mongodb", /\bmongodb\b/i],
+  ["redis", /\bredis\b/i],
+  ["prisma", /\bprisma\b/i],
+  ["baza danych", /\bbaza danych\b/i],
+  ["database", /\bdatabase\b/i],
+  ["sql", /\bsql\b/i]
+];
+
 const DEFAULT_PHASES = [
   ["00-discovery", "Understand the brief and define the project package."],
   ["01-product-intake", "Clarify product scope, users, MVP, risks, and blockers."],
@@ -84,6 +101,9 @@ export function parseBrief(text) {
   const goal = getField(normalized, "Goal") ?? getField(normalized, "Cel") ?? "ASSUMPTION: Goal requires clarification.";
   const mvp = getField(normalized, "MVP") ?? getField(normalized, "Zakres MVP") ?? "ASSUMPTION: MVP scope requires clarification.";
   const constraints = getField(normalized, "Constraints") ?? getField(normalized, "Ograniczenia") ?? "ASSUMPTION: Constraints require clarification.";
+  const { hasDatabase, database } = detectDatabase(normalized);
+  const stackField = getField(normalized, "Stack") ?? getField(normalized, "Technologie");
+  const stack = stackField ? cleanSentence(stackField) : null;
   const requirementTexts = extractListAfterHeading(normalized, "Requirements")
     .concat(extractListAfterHeading(normalized, "Wymagania"));
 
@@ -125,6 +145,9 @@ export function parseBrief(text) {
     goal: cleanSentence(goal),
     mvp: cleanSentence(mvp),
     constraints: cleanSentence(constraints),
+    hasDatabase,
+    database,
+    stack,
     requirements,
     risks,
     phases: DEFAULT_PHASES.map(([id, description]) => ({ id, description }))
@@ -587,6 +610,28 @@ function buildApprovalGates(project) {
       reason: `Release is blocked for ${project.slug} until implementation, tests, UAT, and review gates pass.`
     }
   ];
+}
+
+// Detects database intent from the brief. An explicit `Database:` /
+// `Baza danych:` field always wins over keyword scanning, so a brief that
+// declares "Database: none" is never re-classified by its own field label.
+function detectDatabase(text) {
+  const explicit = getField(text, "Database") ?? getField(text, "Baza danych");
+  if (explicit) {
+    const value = cleanSentence(explicit);
+    if (/^(none|brak|no)$/i.test(value)) {
+      return { hasDatabase: false, database: null };
+    }
+    return { hasDatabase: true, database: value };
+  }
+
+  for (const [hint, pattern] of DATABASE_KEYWORD_PATTERNS) {
+    if (pattern.test(text)) {
+      return { hasDatabase: true, database: hint };
+    }
+  }
+
+  return { hasDatabase: false, database: null };
 }
 
 function getField(text, label) {

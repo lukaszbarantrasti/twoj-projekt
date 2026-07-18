@@ -82,6 +82,10 @@ export function buildDeliveryModel(project, { includeScaffold = false } = {}) {
     branch_prefix_template: "core/<login>/",
     branch_name_template: "core/<login>/<issue>-<slug>",
     session_defaults: SESSION_DEFAULTS,
+    database: {
+      adopted: Boolean(project.hasDatabase),
+      hint: project.database ?? null
+    },
     claim_protocol: {
       steps: CLAIM_PROTOCOL_STEPS,
       winner_rule: "lowest comment id among valid CLAIMs (registered identities, not retracted)",
@@ -115,11 +119,41 @@ function renderIdentityRow(identity) {
   return `| ${identity.id} | ${identity.vcs_login} | ${identity.machine} | ${identity.status} |`;
 }
 
-function renderGateRow(gate) {
+function renderGateRow(gate, stack) {
+  const placeholder = stack
+    ? `TBD per adopted stack (${stack})`
+    : "TBD per adopted stack";
   const command = gate.command === null
-    ? "TBD per adopted stack"
+    ? placeholder
     : `\`${gate.command}\`${gate.cwd ? ` (working directory: \`${gate.cwd}/\`)` : ""}`;
   return `| ${gate.name} | ${command} | ${gate.when} |`;
+}
+
+// The migration section is brief-driven: briefs that indicate a database
+// keep the lock-protected serial rules (tooling still TBD); briefs without
+// one get an explicit not-applicable placeholder instead of implied tooling.
+function renderSchemaAndMigrationSection(database) {
+  if (!database.adopted) {
+    return `Not applicable until a database is adopted. If this project later
+introduces a database, replace this section with the lock-protected
+serial migration rules through a reviewed pull request so the safety
+content is restored before the first schema change.`;
+  }
+
+  const intro = database.hint
+    ? `This section applies because the brief indicates a database (${database.hint}).`
+    : "This section applies once the project adopts a database.";
+
+  return `${intro} The
+migration lock and migration guard referenced below do not exist yet in
+a freshly generated project (TBD); configure them with the technical
+plan before the first schema change.
+
+1. Acquire the project's advisory migration lock (tooling TBD) before any schema or migration change.
+2. Fetch the remote again immediately before creating the migration; its timestamp must be newer than every migration on current \`main\`.
+3. Never edit or delete a migration already present on \`main\`.
+4. Run the project's migration guard (tooling TBD) against a valid shadow database.
+5. Keep the lock until the migration PR is confirmed merged; escalate a lock older than 48 hours to the human owner and never force-break it.`;
 }
 
 export function renderDeliveryModel(project, { includeScaffold = false } = {}) {
@@ -242,16 +276,7 @@ concurrency, idempotency, and personal-data paths as high risk.
 
 ## Schema And Migration Changes
 
-This section applies once the project adopts a database. The migration
-lock and migration guard referenced below do not exist yet in a freshly
-generated project (TBD); configure them with the technical plan before
-the first schema change.
-
-1. Acquire the project's advisory migration lock (tooling TBD) before any schema or migration change.
-2. Fetch the remote again immediately before creating the migration; its timestamp must be newer than every migration on current \`main\`.
-3. Never edit or delete a migration already present on \`main\`.
-4. Run the project's migration guard (tooling TBD) against a valid shadow database.
-5. Keep the lock until the migration PR is confirmed merged; escalate a lock older than 48 hours to the human owner and never force-break it.
+${renderSchemaAndMigrationSection(model.database)}
 
 ## Implementation And Independent Review
 
@@ -267,7 +292,7 @@ for this package:
 
 | Gate | Command | When |
 | --- | --- | --- |
-${model.gates.pre_push.map(renderGateRow).join("\n")}
+${model.gates.pre_push.map((gate) => renderGateRow(gate, project.stack ?? null)).join("\n")}
 
 Update this table through a reviewed PR when the project adopts its real
 stack, and mirror the change in \`delivery-model.json\`: both artifacts

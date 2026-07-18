@@ -119,6 +119,10 @@ test("createProjectPackage writes the expected Monday smoke-test artifacts", asy
   assert.match(deliveryModel, /Task Selection And Atomic Claim/);
   assert.match(deliveryModel, /Never approve your own PR/);
   assert.match(deliveryModel, /## File Scope/);
+  // The sample brief has no Database field and no database keywords, so the
+  // migration section takes the not-applicable branch.
+  assert.match(deliveryModel, /Not applicable until a database is adopted/);
+  assert.doesNotMatch(deliveryModel, /advisory migration lock/);
 
   const startPrompt = await readFile(path.join(result.packageDir, "CORE-AGENT-START-PROMPT.md"), "utf8");
   assert.match(startPrompt, /You are a CORE agent in the Damage Photo Intake repository\./);
@@ -136,6 +140,7 @@ test("createProjectPackage writes the expected Monday smoke-test artifacts", asy
   assert.equal(deliveryModelJson.branch_name_template, "core/<login>/<issue>-<slug>");
   assert.equal(deliveryModelJson.rules.self_approval, "forbidden");
   assert.equal(deliveryModelJson.gates.implementation_blocker, "GATE-TECHNICAL-PLAN");
+  assert.deepEqual(deliveryModelJson.database, { adopted: false, hint: null });
   assert.deepEqual(deliveryModelJson.gates.pre_push, [
     { command: "npm test", cwd: "scaffold" },
     { command: "node tools/scope-guard.mjs --scope <claimed-issue.md>", cwd: "." }
