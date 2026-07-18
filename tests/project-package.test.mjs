@@ -86,6 +86,7 @@ test("createProjectPackage writes the expected Monday smoke-test artifacts", asy
     "approval-gates.json",
     "delivery-model.json",
     "project.json",
+    "tools/scope-guard.mjs",
     "scaffold/README.md",
     "scaffold/package.json",
     "scaffold/src/index.mjs",
@@ -134,7 +135,10 @@ test("createProjectPackage writes the expected Monday smoke-test artifacts", asy
   assert.equal(deliveryModelJson.branch_name_template, "core/<login>/<issue>-<slug>");
   assert.equal(deliveryModelJson.rules.self_approval, "forbidden");
   assert.equal(deliveryModelJson.gates.implementation_blocker, "GATE-TECHNICAL-PLAN");
-  assert.deepEqual(deliveryModelJson.gates.pre_push, [{ command: "npm test", cwd: "scaffold" }]);
+  assert.deepEqual(deliveryModelJson.gates.pre_push, [
+    { command: "npm test", cwd: "scaffold" },
+    { command: "node tools/scope-guard.mjs --scope <claimed-issue.md>", cwd: "." }
+  ]);
   assert.match(deliveryModelJson.claim_protocol.winner_rule, /lowest comment id among valid CLAIMs/);
   assert.ok(deliveryModelJson.claim_protocol.steps.some((step) => step.includes("CLAIM-RETRACT")));
   assert.ok(deliveryModelJson.stop_conditions.length >= 5);
@@ -171,12 +175,14 @@ test("scaffold-less package marks its delivery gates as TBD instead of referenci
 
   const deliveryModel = await readFile(path.join(result.packageDir, "DELIVERY-MODEL.md"), "utf8");
   assert.doesNotMatch(deliveryModel, /Scaffold tests/);
-  assert.match(deliveryModel, /No runnable gate exists yet/);
+  assert.match(deliveryModel, /No stack-specific gate exists yet/);
 
   const deliveryModelJson = JSON.parse(
     await readFile(path.join(result.packageDir, "delivery-model.json"), "utf8")
   );
-  assert.deepEqual(deliveryModelJson.gates.pre_push, []);
+  assert.deepEqual(deliveryModelJson.gates.pre_push, [
+    { command: "node tools/scope-guard.mjs --scope <claimed-issue.md>", cwd: "." }
+  ]);
 
   assertDeliveryModelConsistency(deliveryModel, deliveryModelJson);
 });

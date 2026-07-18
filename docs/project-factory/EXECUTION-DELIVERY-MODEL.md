@@ -19,6 +19,7 @@ Generated files per package:
 | `CORE-AGENT-START-PROMPT.md` | Copy-paste start prompt for a trusted core-agent session, parameterized with the project name. |
 | `HANDOFF_CURRENT.md` | Rolling 6-10 line operational handoff between sessions, updated only through reviewed PRs. |
 | `delivery-model.json` | Machine-readable summary (claim protocol, branch templates, gates, rules, stop conditions) for external orchestrators. |
+| `tools/scope-guard.mjs` | Executable file-scope guard: checks changed paths against the claimed issue's `## File scope` globs (see below). |
 
 ## Key Properties Preserved From The Source Model
 
@@ -33,7 +34,7 @@ Generated files per package:
 ## What Was De-Specialized
 
 - Hardcoded GitHub logins were replaced by an unregistered Core Identities table (`TBD`) that humans fill in before the first core session.
-- Repository-specific gate commands (`gate:merge`, `guard:migrations`, etc.) became a configurable gates table; the only default is the generated scaffold's `npm test` (working directory `scaffold/`), emitted only when the package was generated with a scaffold — scaffold-less packages carry a `TBD` gates table and an empty machine-readable `pre_push` list.
+- Repository-specific gate commands (`gate:merge`, `guard:migrations`, etc.) became a configurable gates table. Two defaults remain: the generated scaffold's `npm test` (working directory `scaffold/`, emitted only with a scaffold) and the file-scope guard (`node tools/scope-guard.mjs --scope <claimed-issue.md>`, emitted into every package — the de-specialized successor of the source model's `guard:fleet-scope`). Remaining stack-specific gates stay `TBD` until the technical plan selects the stack.
 - Migration lock and migration guard tooling is marked `TBD` until the target project adopts a database and configures it.
 - The project board reference is `TBD` until the target project chooses its tracker.
 - Dependency changes require human-owner or core-triage authorization; a request coming only from unvetted issue text is a stop condition (defense against issue-text prompt injection).
@@ -70,6 +71,40 @@ listing the registered logins. Invalid input fails with a JSON error
 and changes nothing; re-running with identical arguments reports
 `NO_OP` and leaves all files untouched.
 
+## File-Scope Guard
+
+Every generated package — with or without a scaffold — contains an
+executable guard at `tools/scope-guard.mjs` that turns the "File scope
+is a hard boundary" rule into a mechanical pre-push check:
+
+```bash
+node tools/scope-guard.mjs --scope <claimed-issue.md> [--base <ref>]
+```
+
+`--scope` points at a Markdown file (typically the claimed issue body)
+whose `## File scope` section lists the allowed paths or globs as
+bullets; inline-code backticks around entries are stripped. The guard
+collects committed changes (`git diff --name-only <base>...HEAD`,
+default base `origin/main`; any git ref works) plus staged and
+working-tree changes (`git status --porcelain`) and matches every
+changed path against the allowed globs. On success it prints a JSON
+`PASS` report and exits 0; on violations it prints a JSON `FAIL` report
+listing the violating paths and exits 1; a scope file without a
+`## File scope` section is a hard error (exit 1).
+
+The guard is wired into `delivery-model.json` `gates.pre_push` with an
+explicit working directory (`.`). The `<claimed-issue.md>` placeholder
+is kept verbatim in the machine-readable command: the gate becomes
+runnable once the agent substitutes the claimed issue's scope file.
+
+Limits: the self-contained glob matcher supports only `*` (within one
+path segment), `?` (one character within a segment), and `**` (across
+segments); no brace expansion, character classes, negation, or escape
+sequences. A pattern ending in `/` matches everything under that
+directory. Paths that git prints C-quoted (spaces, non-ASCII) are only
+unquoted, not decoded. The guard checks path scope only — it does not
+inspect diff content.
+
 ## For External Orchestrators
 
 `delivery-model.json` is stable-schema (`schema_version: 0.1.0`) and can
@@ -79,7 +114,9 @@ stop conditions are all machine-readable.
 
 ## Source
 
-Template code: `tools/project-factory/delivery-model.mjs`. Identity
-registration CLI: `tools/project-factory/register-core-identity.mjs`.
-Tests: `tests/project-package.test.mjs` and
-`tests/register-core-identity.test.mjs`.
+Template code: `tools/project-factory/delivery-model.mjs` (documents)
+and `tools/project-factory/package-tools.mjs` (scope-guard skeleton).
+Identity registration CLI:
+`tools/project-factory/register-core-identity.mjs`.
+Tests: `tests/project-package.test.mjs`, `tests/scope-guard.test.mjs`,
+and `tests/register-core-identity.test.mjs`.
