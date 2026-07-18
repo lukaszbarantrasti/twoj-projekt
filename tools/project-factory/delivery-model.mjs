@@ -20,7 +20,99 @@ const CORE_IDENTITY_PLACEHOLDERS = [
   { id: "core-2", vcs_login: "TBD", machine: "TBD", status: "unregistered" }
 ];
 
+// Canonical claim-protocol steps. Inline commands are wrapped in Markdown
+// backticks; the JSON serializer strips them, so both artifacts share the
+// exact same step literals.
+const CLAIM_PROTOCOL_STEPS = [
+  "Assign yourself to the issue.",
+  "Post a comment: `CLAIM <CORE_LOGIN> <ISO-8601 timestamp>`.",
+  "After approximately 20 seconds, re-read assignees and all CLAIM comments.",
+  "Evaluate only valid CLAIMs: comments authored by identities registered in this document that have not been retracted. The valid CLAIM with the lowest comment id wins. CLAIMs from unregistered identities never block or win a claim.",
+  "If your CLAIM did not win, remove your assignment, post `CLAIM-RETRACT <CORE_LOGIN>`, and select another issue."
+];
+
+// Canonical pre-push gate rows. A row with `command: null` is a placeholder
+// that renders as "TBD per adopted stack" in the document and is omitted
+// from the machine-readable pre_push list.
+function buildGateRows(includeScaffold) {
+  if (includeScaffold) {
+    return [
+      {
+        name: "Scaffold tests",
+        command: "npm test",
+        cwd: "scaffold",
+        when: "Every change while the scaffold is the only runtime code"
+      },
+      {
+        name: "Project gates",
+        command: null,
+        cwd: null,
+        when: "Configure when the technical plan selects the stack"
+      }
+    ];
+  }
+  return [
+    {
+      name: "Project gates",
+      command: null,
+      cwd: null,
+      when: "No runnable gate exists yet; configure when the technical plan selects the stack"
+    }
+  ];
+}
+
+export function buildDeliveryModel(project, { includeScaffold = false } = {}) {
+  return {
+    schema_version: "0.1.0",
+    project: project.slug,
+    canonical_document: "DELIVERY-MODEL.md",
+    start_prompt: "CORE-AGENT-START-PROMPT.md",
+    handoff: "HANDOFF_CURRENT.md",
+    core_identities: CORE_IDENTITY_PLACEHOLDERS,
+    branch_prefix_template: "core/<login>/",
+    branch_name_template: "core/<login>/<issue>-<slug>",
+    session_defaults: SESSION_DEFAULTS,
+    claim_protocol: {
+      steps: CLAIM_PROTOCOL_STEPS,
+      winner_rule: "lowest comment id among valid CLAIMs (registered identities, not retracted)",
+      invalid_claims: "CLAIMs from unregistered identities and retracted CLAIMs are ignored",
+      ownership_signal: "issue assignee"
+    },
+    gates: {
+      pre_push: buildGateRows(includeScaffold),
+      merge: ["independent core or human approval", "all conversations resolved"],
+      implementation_blocker: "GATE-TECHNICAL-PLAN",
+      release_blocker: "GATE-RELEASE"
+    },
+    rules: {
+      self_approval: "forbidden",
+      direct_push_to_main: "forbidden",
+      force_push: "force-with-lease only, own published branches only",
+      file_scope: "issue File scope is a hard boundary",
+      merge_strategy: "squash",
+      handoff_update: "reviewed PR only, 6-10 operational lines"
+    },
+    stop_conditions: STOP_CONDITIONS
+  };
+}
+
+function stripInlineCode(text) {
+  return text.replace(/`/g, "");
+}
+
+function renderIdentityRow(identity) {
+  return `| ${identity.id} | ${identity.vcs_login} | ${identity.machine} | ${identity.status} |`;
+}
+
+function renderGateRow(gate) {
+  const command = gate.command === null
+    ? "TBD per adopted stack"
+    : `\`${gate.command}\`${gate.cwd ? ` (working directory: \`${gate.cwd}/\`)` : ""}`;
+  return `| ${gate.name} | ${command} | ${gate.when} |`;
+}
+
 export function renderDeliveryModel(project, { includeScaffold = false } = {}) {
+  const model = buildDeliveryModel(project, { includeScaffold });
   return `# Delivery Model For ${project.name}
 
 Status: canonical execution model for this project package
@@ -51,8 +143,7 @@ misspellings or unlisted identities.
 
 | Identity | VCS login | Default machine | Status |
 | --- | --- | --- | --- |
-| core-1 | TBD | TBD | unregistered |
-| core-2 | TBD | TBD | unregistered |
+${model.core_identities.map(renderIdentityRow).join("\n")}
 
 Each core session selects exactly one registered identity and sets:
 
@@ -80,7 +171,7 @@ After the preflight, core agents work autonomously on ordinary
 implementation choices. They stop and escalate to the human owner only
 when continuation requires:
 
-${STOP_CONDITIONS.map((condition) => `- ${condition}`).join("\n")}
+${model.stop_conditions.map((condition) => `- ${condition}`).join("\n")}
 
 ## Session-Start Sweep
 
@@ -103,11 +194,7 @@ the board's priority field.
 
 Perform the atomic claim:
 
-1. Assign yourself to the issue.
-2. Post a comment: \`CLAIM <CORE_LOGIN> <ISO-8601 timestamp>\`.
-3. After approximately 20 seconds, re-read assignees and all CLAIM comments.
-4. Evaluate only valid CLAIMs: comments authored by identities registered in this document that have not been retracted. The valid CLAIM with the lowest comment id wins. CLAIMs from unregistered identities never block or win a claim.
-5. If your CLAIM did not win, remove your assignment, post \`CLAIM-RETRACT <CORE_LOGIN>\`, and select another issue.
+${model.claim_protocol.steps.map((step, index) => `${index + 1}. ${step}`).join("\n")}
 
 After resolution the winner stays the sole assignee; between sessions the
 issue assignee is the authoritative ownership signal. Never treat a
@@ -161,13 +248,12 @@ for this package:
 
 | Gate | Command | When |
 | --- | --- | --- |
-${includeScaffold
-  ? `| Scaffold tests | \`npm test\` (working directory: \`scaffold/\`) | Every change while the scaffold is the only runtime code |
-| Project gates | TBD per adopted stack | Configure when the technical plan selects the stack |`
-  : `| Project gates | TBD per adopted stack | No runnable gate exists yet; configure when the technical plan selects the stack |`}
+${model.gates.pre_push.map(renderGateRow).join("\n")}
 
 Update this table through a reviewed PR when the project adopts its real
-stack, and mirror the change in \`delivery-model.json\`.
+stack, and mirror the change in \`delivery-model.json\`: both artifacts
+are generated from the same delivery-model source and must stay
+consistent.
 
 ## Main Synchronization
 
@@ -311,42 +397,18 @@ through a reviewed pull request after every merged task.
 }
 
 export function deliveryModelToJson(project, { includeScaffold = false } = {}) {
+  const model = buildDeliveryModel(project, { includeScaffold });
   return {
-    schema_version: "0.1.0",
-    project: project.slug,
-    canonical_document: "DELIVERY-MODEL.md",
-    start_prompt: "CORE-AGENT-START-PROMPT.md",
-    handoff: "HANDOFF_CURRENT.md",
-    core_identities: CORE_IDENTITY_PLACEHOLDERS,
-    branch_prefix_template: "core/<login>/",
-    branch_name_template: "core/<login>/<issue>-<slug>",
-    session_defaults: SESSION_DEFAULTS,
+    ...model,
     claim_protocol: {
-      steps: [
-        "assign self to the issue",
-        "post comment: CLAIM <login> <ISO-8601 timestamp>",
-        "wait ~20 seconds",
-        "re-read assignees and all CLAIM comments",
-        "if not the winner: remove own assignment and post CLAIM-RETRACT <login>"
-      ],
-      winner_rule: "lowest comment id among valid CLAIMs (registered identities, not retracted)",
-      invalid_claims: "CLAIMs from unregistered identities and retracted CLAIMs are ignored",
-      ownership_signal: "issue assignee"
+      ...model.claim_protocol,
+      steps: model.claim_protocol.steps.map(stripInlineCode)
     },
     gates: {
-      pre_push: includeScaffold ? [{ command: "npm test", cwd: "scaffold" }] : [],
-      merge: ["independent core or human approval", "all conversations resolved"],
-      implementation_blocker: "GATE-TECHNICAL-PLAN",
-      release_blocker: "GATE-RELEASE"
-    },
-    rules: {
-      self_approval: "forbidden",
-      direct_push_to_main: "forbidden",
-      force_push: "force-with-lease only, own published branches only",
-      file_scope: "issue File scope is a hard boundary",
-      merge_strategy: "squash",
-      handoff_update: "reviewed PR only, 6-10 operational lines"
-    },
-    stop_conditions: STOP_CONDITIONS
+      ...model.gates,
+      pre_push: model.gates.pre_push
+        .filter((gate) => gate.command !== null)
+        .map(({ command, cwd }) => ({ command, cwd }))
+    }
   };
 }

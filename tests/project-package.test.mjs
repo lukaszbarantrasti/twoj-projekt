@@ -8,6 +8,38 @@ import { parseIdeas, rankIdeas, selectProjectIdea } from "../tools/project-facto
 import { createProjectPackage, parseBrief } from "../tools/project-factory/project-package.mjs";
 import { createUiServer } from "../tools/project-factory/ui-server.mjs";
 
+function extractClaimSteps(deliveryModelMd) {
+  const start = deliveryModelMd.indexOf("Perform the atomic claim:");
+  assert.ok(start >= 0, "DELIVERY-MODEL.md should contain the claim protocol");
+  const end = deliveryModelMd.indexOf("\n## ", start);
+  const section = deliveryModelMd.slice(start, end === -1 ? undefined : end);
+  return [...section.matchAll(/^\d+\. (.+)$/gm)].map((match) => match[1]);
+}
+
+function assertDeliveryModelConsistency(deliveryModelMd, deliveryModelJson) {
+  const mdSteps = extractClaimSteps(deliveryModelMd);
+  assert.deepEqual(
+    mdSteps.map((step) => step.replace(/`/g, "")),
+    deliveryModelJson.claim_protocol.steps,
+    "MD claim steps should match delivery-model.json claim steps"
+  );
+
+  for (const gate of deliveryModelJson.gates.pre_push) {
+    const row = new RegExp(
+      `^\\| [^|]+ \\| \`${gate.command}\` \\(working directory: \`${gate.cwd}/\`\\) \\| [^|]+ \\|$`,
+      "m"
+    );
+    assert.match(deliveryModelMd, row, `MD gates table should list ${gate.command} in ${gate.cwd}/`);
+  }
+
+  const runnableRows = deliveryModelMd.match(/^\| [^|]+ \| `[^`]+` \(working directory: `[^`]+`\) \|/gm) || [];
+  assert.equal(
+    runnableRows.length,
+    deliveryModelJson.gates.pre_push.length,
+    "MD gates table should list exactly the runnable gates from delivery-model.json"
+  );
+}
+
 test("parseBrief extracts project name and stable requirements", () => {
   const project = parseBrief(`# Test Project
 
@@ -107,6 +139,10 @@ test("createProjectPackage writes the expected Monday smoke-test artifacts", asy
   assert.ok(deliveryModelJson.claim_protocol.steps.some((step) => step.includes("CLAIM-RETRACT")));
   assert.ok(deliveryModelJson.stop_conditions.length >= 5);
 
+  assertDeliveryModelConsistency(deliveryModel, deliveryModelJson);
+  assert.match(deliveryModel, /\| core-1 \| TBD \| TBD \| unregistered \|/);
+  assert.match(deliveryModel, /\| core-2 \| TBD \| TBD \| unregistered \|/);
+
   const scaffoldPackage = await readFile(path.join(result.packageDir, "scaffold", "package.json"), "utf8");
   assert.match(scaffoldPackage, /damage-photo-intake-scaffold/);
 
@@ -141,6 +177,8 @@ test("scaffold-less package marks its delivery gates as TBD instead of referenci
     await readFile(path.join(result.packageDir, "delivery-model.json"), "utf8")
   );
   assert.deepEqual(deliveryModelJson.gates.pre_push, []);
+
+  assertDeliveryModelConsistency(deliveryModel, deliveryModelJson);
 });
 
 test("rankIdeas selects a feasible board-demo idea from multiple options", async () => {
