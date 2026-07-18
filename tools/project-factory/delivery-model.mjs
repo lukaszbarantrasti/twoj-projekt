@@ -27,7 +27,7 @@ const CLAIM_PROTOCOL_STEPS = [
   "Assign yourself to the issue.",
   "Post a comment: `CLAIM <CORE_LOGIN> <ISO-8601 timestamp>`.",
   "After approximately 20 seconds, re-read assignees and all CLAIM comments.",
-  "Evaluate only valid CLAIMs: comments authored by identities registered in this document that have not been retracted. The valid CLAIM with the lowest comment id wins. CLAIMs from unregistered identities never block or win a claim.",
+  "Evaluate only valid CLAIMs: comments authored by identities registered in this document that have not been retracted. The earliest valid CLAIM wins (by creation time, with the tracker's comment order as the tie-break). CLAIMs from unregistered identities never block or win a claim.",
   "If your CLAIM did not win, remove your assignment, post `CLAIM-RETRACT <CORE_LOGIN>`, and select another issue."
 ];
 
@@ -88,7 +88,7 @@ export function buildDeliveryModel(project, { includeScaffold = false } = {}) {
     },
     claim_protocol: {
       steps: CLAIM_PROTOCOL_STEPS,
-      winner_rule: "lowest comment id among valid CLAIMs (registered identities, not retracted)",
+      winner_rule: "earliest valid CLAIM by creation time (registered identities, not retracted); tracker comment order breaks ties",
       invalid_claims: "CLAIMs from unregistered identities and retracted CLAIMs are ignored",
       ownership_signal: "issue assignee",
       checker: "node tools/claim-check.mjs --issue <issue.json> --login <CORE_LOGIN>"
@@ -243,7 +243,9 @@ ${model.claim_protocol.steps.map((step, index) => `${index + 1}. ${step}`).join(
 
 Evaluate a contested claim mechanically with the generated checker:
 \`${model.claim_protocol.checker}\`, where \`<issue.json>\` is the saved
-output of \`gh issue view <n> --json comments,assignees\`.
+output of \`gh issue view <n> --json comments,assignees\`. Save it outside
+the repository working tree (for example in a temp directory) so the
+file-scope guard does not flag it as an out-of-scope change.
 
 After resolution the winner stays the sole assignee; between sessions the
 issue assignee is the authoritative ownership signal. Never treat a
@@ -259,8 +261,11 @@ The issue's \`## File scope\` is a hard boundary:
 - Do not commit unrelated files, revert other agents' work, or include pre-existing local changes.
 
 Before every push, verify the diff mechanically with the generated
-guard: \`node tools/scope-guard.mjs --scope <claimed-issue.md>\` (the
-File-scope guard gate below).
+guard: \`${model.gates.pre_push.find((gate) => gate.name === "File-scope guard").command}\` (the
+File-scope guard gate below). Keep session working files such as
+\`<claimed-issue.md>\` and \`<issue.json>\` outside the repository working
+tree — files created inside the repository count as working-tree changes
+and will fail this guard.
 
 ## Branches And Parallel Work
 

@@ -144,6 +144,44 @@ test("scope guard errors clearly when the scope file has no File scope section",
   assert.equal(result.code, 1);
 
   const report = JSON.parse(result.stderr);
-  assert.equal(report.status, "FAIL");
+  assert.equal(report.status, "ERROR");
   assert.match(report.error, /## File scope/);
+});
+
+test("scope guard flags both sides of a rename that moves an out-of-scope file into scope", async () => {
+  const fixture = await setupGuardFixture();
+
+  // Staged rename first: porcelain reports "R old -> new" and both sides
+  // must be checked (docs/notes.md is outside the src/** scope).
+  await runGit(fixture.repoDir, "mv", path.join("docs", "notes.md"), path.join("src", "notes.md"));
+  let result = await runGuard(fixture);
+  assert.equal(result.code, 1, "staged rename out of scope should exit 1");
+  let report = JSON.parse(result.stderr);
+  assert.equal(report.status, "FAIL");
+  assert.ok(report.violations.includes("docs/notes.md"), "pre-rename path should be a violation");
+
+  // Committed rename: --no-renames keeps it visible as delete + add.
+  await runGit(fixture.repoDir, "commit", "-q", "-m", "refactor: move notes into src");
+  result = await runGuard(fixture);
+  assert.equal(result.code, 1, "committed rename out of scope should exit 1");
+  report = JSON.parse(result.stderr);
+  assert.equal(report.status, "FAIL");
+  assert.ok(report.violations.includes("docs/notes.md"), "deleted pre-rename path should stay a violation");
+});
+
+test("scope guard checks files inside new untracked directories individually", async () => {
+  const fixture = await setupGuardFixture();
+
+  await mkdir(path.join(fixture.repoDir, "src", "feature"), { recursive: true });
+  await writeFile(path.join(fixture.repoDir, "src", "feature", "impl.mjs"), "export const ok = true;\n", "utf8");
+
+  const result = await runGuard(fixture);
+  assert.equal(result.code, 0, result.stderr);
+
+  const report = JSON.parse(result.stdout);
+  assert.equal(report.status, "PASS");
+  assert.ok(
+    report.checked_paths.includes("src/feature/impl.mjs"),
+    "untracked directories must be expanded to individual files"
+  );
 });

@@ -17,8 +17,8 @@ export function renderScopeGuard() {
 // The scope file is a Markdown document (typically the claimed issue
 // body) whose "## File scope" section contains a bullet list of allowed
 // paths or globs. The guard collects:
-//   - committed changes:               git diff --name-only <base>...HEAD
-//   - staged and working-tree changes: git status --porcelain
+//   - committed changes:               git diff --name-only --no-renames <base>...HEAD
+//   - staged and working-tree changes: git status --porcelain --untracked-files=all
 // and matches every changed path against the allowed globs. It prints a
 // JSON PASS report and exits 0 when everything is in scope, or prints a
 // JSON FAIL report listing the violating paths and exits 1 otherwise.
@@ -56,7 +56,7 @@ try {
     process.exitCode = 1;
   }
 } catch (error) {
-  console.error(JSON.stringify({ status: "FAIL", error: error.message }, null, 2));
+  console.error(JSON.stringify({ status: "ERROR", error: error.message }, null, 2));
   process.exitCode = 1;
 }
 
@@ -145,8 +145,12 @@ function stripInlineCode(entry) {
 }
 
 async function collectChangedPaths(base) {
-  const diffOutput = await runGit(["diff", "--name-only", base + "...HEAD"]);
-  const statusOutput = await runGit(["status", "--porcelain"]);
+  // --no-renames keeps a moved file visible as delete + add, so a file
+  // moved out of (or into) scope is checked on both sides of the rename.
+  const diffOutput = await runGit(["diff", "--name-only", "--no-renames", base + "...HEAD"]);
+  // --untracked-files=all lists files inside new directories instead of
+  // collapsing them to "dir/", which narrow globs could never match.
+  const statusOutput = await runGit(["status", "--porcelain", "--untracked-files=all"]);
   const paths = new Set();
 
   for (const line of diffOutput.split("\\n")) {
@@ -157,18 +161,27 @@ async function collectChangedPaths(base) {
   }
 
   // Porcelain v1 lines look like "XY <path>" or "XY <old> -> <new>" for
-  // renames; the post-rename path is the one that must stay in scope.
+  // renames; both sides of a rename must stay in scope.
   for (const line of statusOutput.split("\\n")) {
     if (line.trim() === "") {
       continue;
     }
     const entry = line.slice(3);
     const arrowIndex = entry.indexOf(" -> ");
-    const filePath = unquotePath(
-      (arrowIndex === -1 ? entry : entry.slice(arrowIndex + 4)).trim()
-    );
-    if (filePath) {
-      paths.add(filePath);
+    if (arrowIndex === -1) {
+      const filePath = unquotePath(entry.trim());
+      if (filePath) {
+        paths.add(filePath);
+      }
+      continue;
+    }
+    const oldPath = unquotePath(entry.slice(0, arrowIndex).trim());
+    const newPath = unquotePath(entry.slice(arrowIndex + 4).trim());
+    if (oldPath) {
+      paths.add(oldPath);
+    }
+    if (newPath) {
+      paths.add(newPath);
     }
   }
 
@@ -265,8 +278,9 @@ export function renderClaimCheck() {
 //
 // Rules (mirror of claim_protocol in delivery-model.json):
 //   - Comments are ordered by createdAt (ISO-8601, compared
-//     lexicographically); ties and comments without createdAt keep the
-//     array order gh returned (documented tie-break).
+//     lexicographically) with the array order gh returned as tie-break;
+//     if any comment lacks createdAt, the array order is used for all
+//     of them so the ordering stays total and deterministic.
 //   - A CLAIM is a comment whose body starts with
 //     "CLAIM <login> <timestamp>" (surrounding whitespace tolerated).
 //     Validity is decided by the comment's author.login, compared
@@ -440,21 +454,23 @@ function evaluateClaims(comments, registeredLogins, login) {
   return report;
 }
 
-// Deterministic comment order: sort by createdAt when both comments
-// carry one (ISO-8601 strings compare lexicographically); ties and
-// missing createdAt fall back to the array position gh returned.
+// Deterministic, transitive comment order: when every comment carries a
+// createdAt string (gh always returns one), sort by createdAt (ISO-8601
+// strings compare lexicographically) with the array position gh returned
+// as the tie-break; otherwise keep the array order for all comments. A
+// single sort key keeps the order total — per-pair fallbacks would not.
 function orderComments(comments) {
-  return comments
-    .map((comment, index) => ({ comment: comment || {}, index }))
-    .sort((a, b) => {
-      const aTime = typeof a.comment.createdAt === "string" ? a.comment.createdAt : null;
-      const bTime = typeof b.comment.createdAt === "string" ? b.comment.createdAt : null;
-      if (aTime !== null && bTime !== null && aTime !== bTime) {
-        return aTime < bTime ? -1 : 1;
+  const entries = comments.map((comment, index) => ({ comment: comment || {}, index }));
+  const allDated = entries.every((entry) => typeof entry.comment.createdAt === "string");
+  if (allDated) {
+    entries.sort((a, b) => {
+      if (a.comment.createdAt !== b.comment.createdAt) {
+        return a.comment.createdAt < b.comment.createdAt ? -1 : 1;
       }
       return a.index - b.index;
-    })
-    .map((entry, order) => ({ order, comment: entry.comment }));
+    });
+  }
+  return entries.map((entry, order) => ({ order, comment: entry.comment }));
 }
 
 function classifyClaims(ordered, registeredLogins) {

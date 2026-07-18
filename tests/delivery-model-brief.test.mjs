@@ -76,6 +76,34 @@ test("parseBrief falls back to keyword scanning when no Database field exists", 
   assert.equal(polish.database, "baza danych");
 });
 
+test("parseBrief does not treat negated database mentions as adoption", () => {
+  const english = parseBrief("# Simple Tool\n\nProblem: Track notes.\nConstraints: No database in the MVP. Must not use SQL.\n");
+  assert.equal(english.hasDatabase, false);
+  assert.equal(english.database, null);
+
+  const without = parseBrief("# Flat Files\n\nProblem: Notes.\nConstraints: Works without a database, plain JSON files only.\n");
+  assert.equal(without.hasDatabase, false);
+
+  const polish = parseBrief("# Prosty Rejestr\n\nProblem: Notatki.\nOgraniczenia: Bez bazy danych w MVP.\n");
+  assert.equal(polish.hasDatabase, false);
+
+  const mixed = parseBrief("# Mixed Tool\n\nProblem: Orders.\nConstraints: No database at first, later PostgreSQL.\n");
+  assert.equal(mixed.hasDatabase, true, "an unnegated keyword elsewhere should still count");
+  assert.equal(mixed.database, "postgresql");
+});
+
+test("parseBrief treats an explicit Database: none with a qualifier as no-database", () => {
+  const qualified = parseBrief("# Later Db Tool\n\nProblem: Notes.\nDatabase: none (for the MVP)\n");
+  assert.equal(qualified.hasDatabase, false);
+  assert.equal(qualified.database, null);
+});
+
+test("parseBrief detects inflected Polish database phrases", () => {
+  const inflected = parseBrief("# Rejestr Zgloszen\n\nProblem: Zgloszenia.\nOgraniczenia: Dane trzymamy w bazie danych na serwerze.\n");
+  assert.equal(inflected.hasDatabase, true);
+  assert.equal(inflected.database, "baza danych");
+});
+
 test("parseBrief reports no database and no stack when the brief has no hints", () => {
   const project = parseBrief("# Plain Tool\n\nProblem: Track notes in one place.\nCel: Less chaos.\n");
 

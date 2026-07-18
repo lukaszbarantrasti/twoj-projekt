@@ -145,7 +145,7 @@ test("createProjectPackage writes the expected Monday smoke-test artifacts", asy
     { command: "npm test", cwd: "scaffold" },
     { command: "node tools/scope-guard.mjs --scope <claimed-issue.md>", cwd: "." }
   ]);
-  assert.match(deliveryModelJson.claim_protocol.winner_rule, /lowest comment id among valid CLAIMs/);
+  assert.match(deliveryModelJson.claim_protocol.winner_rule, /earliest valid CLAIM by creation time/);
   assert.ok(deliveryModelJson.claim_protocol.steps.some((step) => step.includes("CLAIM-RETRACT")));
   assert.ok(deliveryModelJson.stop_conditions.length >= 5);
 

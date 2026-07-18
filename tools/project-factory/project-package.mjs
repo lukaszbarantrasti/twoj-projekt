@@ -20,7 +20,7 @@ const DATABASE_KEYWORD_PATTERNS = [
   ["mongodb", /\bmongodb\b/i],
   ["redis", /\bredis\b/i],
   ["prisma", /\bprisma\b/i],
-  ["baza danych", /\bbaza danych\b/i],
+  ["baza danych", /\bbaz\w*\s+danych\b/i],
   ["database", /\bdatabase\b/i],
   ["sql", /\bsql\b/i]
 ];
@@ -619,19 +619,40 @@ function detectDatabase(text) {
   const explicit = getField(text, "Database") ?? getField(text, "Baza danych");
   if (explicit) {
     const value = cleanSentence(explicit);
-    if (/^(none|brak|no)$/i.test(value)) {
+    if (/^(none|brak|no)\b/i.test(value)) {
       return { hasDatabase: false, database: null };
     }
     return { hasDatabase: true, database: value };
   }
 
   for (const [hint, pattern] of DATABASE_KEYWORD_PATTERNS) {
-    if (pattern.test(text)) {
+    if (hasUnnegatedMatch(text, pattern)) {
       return { hasDatabase: true, database: hint };
     }
   }
 
   return { hasDatabase: false, database: null };
+}
+
+const NEGATION_BEFORE_KEYWORD = /\b(no|not|without|never|bez|brak\w*|nie|zadn\w*|żadn\w*)\b[^.\n]{0,25}$/i;
+
+// A keyword mention closely preceded by a negation ("no database",
+// "must not use SQL", "bez bazy danych") does not signal adoption; a
+// distant negation in the same sentence does not reach the keyword.
+function hasUnnegatedMatch(text, pattern) {
+  const flags = pattern.flags.includes("g") ? pattern.flags : pattern.flags + "g";
+  const scanner = new RegExp(pattern.source, flags);
+  let match;
+  while ((match = scanner.exec(text)) !== null) {
+    const context = text.slice(Math.max(0, match.index - 40), match.index);
+    if (!NEGATION_BEFORE_KEYWORD.test(context)) {
+      return true;
+    }
+    if (scanner.lastIndex === match.index) {
+      scanner.lastIndex += 1;
+    }
+  }
+  return false;
 }
 
 function getField(text, label) {

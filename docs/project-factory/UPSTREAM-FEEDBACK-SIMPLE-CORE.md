@@ -46,10 +46,11 @@ template. The report is self-contained and can be shared as-is.
 Our derived template drops the sole-assignee conjunct as a winner
 criterion and restricts the comparison to valid CLAIMs:
 
-- Winner = the valid CLAIM with the lowest comment id, where a valid
-  CLAIM is one authored by an identity registered in the delivery
-  model's Core Identities table that has not been retracted. CLAIMs
-  from unregistered identities never block or win a claim.
+- Winner = the earliest valid CLAIM by creation time (the tracker's
+  comment order breaks ties), where a valid CLAIM is one authored by an
+  identity registered in the delivery model's Core Identities table
+  that has not been retracted. CLAIMs from unregistered identities
+  never block or win a claim.
 - Losers remove their assignment and post `CLAIM-RETRACT <login>`,
   making the back-off explicit and machine-checkable instead of a
   silent withdrawal.
@@ -57,9 +58,10 @@ criterion and restricts the comparison to valid CLAIMs:
   sessions the issue assignee is the authoritative ownership signal.
 
 This resolves both scenarios: contended claims deterministically
-produce exactly one winner (lowest comment id among registered,
+produce exactly one winner (earliest creation time among registered,
 non-retracted CLAIMs), and CLAIMs from outside the registered
-identity set cannot poison an issue regardless of their comment id.
+identity set cannot poison an issue regardless of when they were
+posted.
 
 ## Finding 2 — Issue-Text Dependency Authorization
 

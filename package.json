@@ -13,6 +13,6 @@
     "ui": "node tools/project-factory/ui-server.mjs"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
   }
 }

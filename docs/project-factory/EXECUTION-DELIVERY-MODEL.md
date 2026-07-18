@@ -25,7 +25,7 @@ Generated files per package:
 ## Key Properties Preserved From The Source Model
 
 - Identity is chosen by the human, never inferred; only identities registered in the package's Core Identities table are valid.
-- Atomic claim protocol: self-assign, CLAIM comment with ISO-8601 timestamp, ~20 s re-read; the valid CLAIM (registered identity, not retracted) with the lowest comment id wins, losers retract with `CLAIM-RETRACT`, and unregistered CLAIMs never block a claim; the assignee is the authoritative ownership signal.
+- Atomic claim protocol: self-assign, CLAIM comment with ISO-8601 timestamp, ~20 s re-read; the earliest valid CLAIM (registered identity, not retracted) wins — by creation time, with the tracker's comment order as tie-break — losers retract with `CLAIM-RETRACT`, and unregistered CLAIMs never block a claim; the assignee is the authoritative ownership signal.
 - The issue's `## File scope` is a hard boundary; agents stop instead of expanding it.
 - Fresh branches from `origin/main` as `core/<login>/<issue>-<slug>`; no direct pushes to `main`; `--force-with-lease` only.
 - Independent review is mandatory; self-approval is forbidden; squash merge only after gates pass on the current merge result.
@@ -85,13 +85,17 @@ node tools/scope-guard.mjs --scope <claimed-issue.md> [--base <ref>]
 `--scope` points at a Markdown file (typically the claimed issue body)
 whose `## File scope` section lists the allowed paths or globs as
 bullets; inline-code backticks around entries are stripped. The guard
-collects committed changes (`git diff --name-only <base>...HEAD`,
-default base `origin/main`; any git ref works) plus staged and
-working-tree changes (`git status --porcelain`) and matches every
-changed path against the allowed globs. On success it prints a JSON
-`PASS` report and exits 0; on violations it prints a JSON `FAIL` report
-listing the violating paths and exits 1; a scope file without a
-`## File scope` section is a hard error (exit 1).
+collects committed changes (`git diff --name-only --no-renames
+<base>...HEAD`, default base `origin/main`; any git ref works — renames
+stay visible as delete + add so both sides are checked) plus staged and
+working-tree changes (`git status --porcelain --untracked-files=all`)
+and matches every changed path against the allowed globs. On success it
+prints a JSON `PASS` report and exits 0; on violations it prints a JSON
+`FAIL` report listing the violating paths and exits 1; operational
+problems (a scope file without a `## File scope` section, a failing git
+command) report status `ERROR` and exit 1. Keep the scope file itself
+outside the repository working tree — otherwise the guard reports its
+own input as an out-of-scope change.
 
 The guard is wired into `delivery-model.json` `gates.pre_push` with an
 explicit working directory (`.`). The `<claimed-issue.md>` placeholder
@@ -113,9 +117,13 @@ Every generated package also contains an executable checker at
 mechanically instead of leaving the winner rule to agent judgment:
 
 ```bash
-gh issue view <n> --json comments,assignees > issue.json
-node tools/claim-check.mjs --issue issue.json --model delivery-model.json --login <CORE_LOGIN>
+gh issue view <n> --json comments,assignees > /tmp/issue.json
+node tools/claim-check.mjs --issue /tmp/issue.json --model delivery-model.json --login <CORE_LOGIN>
 ```
+
+Save the issue JSON outside the repository working tree (a temp
+directory, as above) so the file-scope guard does not flag it as an
+out-of-scope change.
 
 When `--issue` is omitted the issue JSON is read from stdin (so the
 `gh` output can be piped straight in); `--model` defaults to
