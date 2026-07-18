@@ -6,7 +6,7 @@ import {
   renderDeliveryModel,
   renderHandoff
 } from "./delivery-model.mjs";
-import { renderScopeGuard } from "./package-tools.mjs";
+import { renderClaimCheck, renderScopeGuard } from "./package-tools.mjs";
 
 const DEFAULT_PHASES = [
   ["00-discovery", "Understand the brief and define the project package."],
@@ -48,7 +48,8 @@ export async function createProjectPackage({ briefPath, outDir, includeScaffold 
     "approval-gates.json": JSON.stringify(approvalGatesToJson(project), null, 2) + "\n",
     "delivery-model.json": JSON.stringify(deliveryModelToJson(project, { includeScaffold }), null, 2) + "\n",
     "project.json": JSON.stringify(projectToJson(project), null, 2) + "\n",
-    "tools/scope-guard.mjs": renderScopeGuard()
+    "tools/scope-guard.mjs": renderScopeGuard(),
+    "tools/claim-check.mjs": renderClaimCheck()
   };
 
   if (includeScaffold) {

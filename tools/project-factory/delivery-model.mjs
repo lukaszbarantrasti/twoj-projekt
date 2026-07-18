@@ -86,7 +86,8 @@ export function buildDeliveryModel(project, { includeScaffold = false } = {}) {
       steps: CLAIM_PROTOCOL_STEPS,
       winner_rule: "lowest comment id among valid CLAIMs (registered identities, not retracted)",
       invalid_claims: "CLAIMs from unregistered identities and retracted CLAIMs are ignored",
-      ownership_signal: "issue assignee"
+      ownership_signal: "issue assignee",
+      checker: "node tools/claim-check.mjs --issue <issue.json> --login <CORE_LOGIN>"
     },
     gates: {
       pre_push: buildGateRows(includeScaffold),
@@ -205,6 +206,10 @@ the board's priority field.
 Perform the atomic claim:
 
 ${model.claim_protocol.steps.map((step, index) => `${index + 1}. ${step}`).join("\n")}
+
+Evaluate a contested claim mechanically with the generated checker:
+\`${model.claim_protocol.checker}\`, where \`<issue.json>\` is the saved
+output of \`gh issue view <n> --json comments,assignees\`.
 
 After resolution the winner stays the sole assignee; between sessions the
 issue assignee is the authoritative ownership signal. Never treat a

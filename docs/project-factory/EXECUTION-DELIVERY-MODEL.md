@@ -20,6 +20,7 @@ Generated files per package:
 | `HANDOFF_CURRENT.md` | Rolling 6-10 line operational handoff between sessions, updated only through reviewed PRs. |
 | `delivery-model.json` | Machine-readable summary (claim protocol, branch templates, gates, rules, stop conditions) for external orchestrators. |
 | `tools/scope-guard.mjs` | Executable file-scope guard: checks changed paths against the claimed issue's `## File scope` globs (see below). |
+| `tools/claim-check.mjs` | Executable claim-protocol checker: resolves a contested atomic claim from saved `gh issue view` JSON, offline (see below). |
 
 ## Key Properties Preserved From The Source Model
 
@@ -105,6 +106,45 @@ directory. Paths that git prints C-quoted (spaces, non-ASCII) are only
 unquoted, not decoded. The guard checks path scope only — it does not
 inspect diff content.
 
+## Claim-Protocol Checker
+
+Every generated package also contains an executable checker at
+`tools/claim-check.mjs` that applies the atomic claim protocol
+mechanically instead of leaving the winner rule to agent judgment:
+
+```bash
+gh issue view <n> --json comments,assignees > issue.json
+node tools/claim-check.mjs --issue issue.json --model delivery-model.json --login <CORE_LOGIN>
+```
+
+When `--issue` is omitted the issue JSON is read from stdin (so the
+`gh` output can be piped straight in); `--model` defaults to
+`delivery-model.json` in the working directory. The checker is strictly
+offline: it never calls `gh` or the network itself — the agent fetches
+the issue JSON, the checker only evaluates it.
+
+It reads the registered identities (`core_identities` entries with
+status `registered`) from `delivery-model.json` and fails with a clear
+error telling the user to run the identity registration first when none
+is registered. Comments are ordered by `createdAt` (ISO-8601,
+lexicographic) with the array position gh returned as the tie-break; a
+CLAIM is a comment whose body starts with `CLAIM <login> <timestamp>`,
+attributed to its comment author (compared case-insensitively to the
+registered `vcs_login` values, so nobody can claim or retract as
+someone else); a later `CLAIM-RETRACT` comment by the same author
+retracts it. The valid CLAIM with the lowest order wins; CLAIMs from
+unregistered identities and retracted CLAIMs are reported under
+`ignored_claims` with a reason and never block or win — so no deadlock
+outcome is possible. The verdict is one JSON object
+(`{ status, login, winner, valid_claims, ignored_claims }`): `WIN`
+exits 0; `LOSE` (with the required back-off action: remove your
+assignment and post `CLAIM-RETRACT <login>`) and `NO_VALID_CLAIM` exit 1.
+
+The checker is referenced in the generated `DELIVERY-MODEL.md` claim
+section and in `delivery-model.json` `claim_protocol.checker`. It is a
+claim-time tool, not a pre-push gate, so it does not appear in
+`gates.pre_push`.
+
 ## For External Orchestrators
 
 `delivery-model.json` is stable-schema (`schema_version: 0.1.0`) and can
@@ -115,8 +155,10 @@ stop conditions are all machine-readable.
 ## Source
 
 Template code: `tools/project-factory/delivery-model.mjs` (documents)
-and `tools/project-factory/package-tools.mjs` (scope-guard skeleton).
+and `tools/project-factory/package-tools.mjs` (scope-guard and
+claim-check skeletons).
 Identity registration CLI:
 `tools/project-factory/register-core-identity.mjs`.
 Tests: `tests/project-package.test.mjs`, `tests/scope-guard.test.mjs`,
-and `tests/register-core-identity.test.mjs`.
+`tests/claim-check.test.mjs`, and
+`tests/register-core-identity.test.mjs`.

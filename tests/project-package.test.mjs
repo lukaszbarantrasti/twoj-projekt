@@ -87,6 +87,7 @@ test("createProjectPackage writes the expected Monday smoke-test artifacts", asy
     "delivery-model.json",
     "project.json",
     "tools/scope-guard.mjs",
+    "tools/claim-check.mjs",
     "scaffold/README.md",
     "scaffold/package.json",
     "scaffold/src/index.mjs",
